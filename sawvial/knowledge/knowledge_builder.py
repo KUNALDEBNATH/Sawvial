@@ -32,6 +32,11 @@ _RECOMMENDATION_CUE_RE = re.compile(
     r"it is suggested|farmers should|it is advisable|ought to)\b",
     re.IGNORECASE,
 )
+_LIMITATION_CUE_RE = re.compile(
+    r"\b(limitations?|limited to|limiting factor|could not|was not assessed|"
+    r"were not assessed|not evaluated|not assessed|did not include|insufficient)\b",
+    re.IGNORECASE,
+)
 
 
 def make_id(counter: int) -> str:
@@ -81,6 +86,19 @@ def _extract_recommendation(evidence: str) -> tuple[Optional[str], str]:
     end = len(evidence) if end == -1 else end + 1
     sentence = evidence[start:end].strip()
     return (sentence or None), "source_explicit"
+
+
+def _extract_limitations(evidence: str) -> List[str]:
+    limitations = []
+    for match in _LIMITATION_CUE_RE.finditer(evidence):
+        start = evidence.rfind(".", 0, match.start())
+        end = evidence.find(".", match.end())
+        start = 0 if start == -1 else start + 1
+        end = len(evidence) if end == -1 else end + 1
+        sentence = evidence[start:end].strip()
+        if sentence and sentence not in limitations:
+            limitations.append(sentence)
+    return limitations
 
 
 @dataclass
@@ -141,6 +159,7 @@ def build_knowledge_unit(inputs: KnowledgeUnitInputs, unit_id: str) -> Dict[str,
             "finding": finding,
             "recommendation": recommendation,
             "recommendation_type": recommendation_type,
+            "limitations": _extract_limitations(inputs.evidence),
         },
         "structured_facts": inputs.structured_facts,
         "qa": [],  # filled in by qa_generator

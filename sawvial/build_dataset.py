@@ -76,7 +76,7 @@ def cmd_stats(args):
 
 def cmd_validate(args):
     from sawvial.validation.validator import validate_knowledge_unit
-    from sawvial.statistics.stats import compute_statistics
+    from sawvial.stats.stats import compute_statistics
 
     taxonomy = Taxonomy(args.taxonomy)
     cfg_extraction = ExtractionConfig(min_importance_score=args.min_importance,

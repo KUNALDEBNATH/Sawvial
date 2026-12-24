@@ -1,0 +1,51 @@
+flowchart LR
+  subgraph ONLINE["1. Online query processing"]
+    FARMER["Farmer query<br/>typed or spoken"]
+    CLIENT["Browser client / FastAPI<br/>speech-to-text in browser"]
+    LANGUAGE["Input-language detection<br/>NLLB translation in / out"]
+    QUERY["Query understanding<br/>crop, aspect, intent"]
+    LOCAL["Local evidence retrieval<br/>TF-IDF + optional dense FAISS<br/>typed-graph candidates"]
+    FILTER["Crop / aspect filtering<br/>relevance and sufficiency"]
+    DECISION{"Local evidence<br/>sufficient?"}
+    LIVE["Scholarly fallback / augmentation<br/>OpenAlex, Crossref, official sitemaps"]
+    GENERATE["Qwen2.5-1.5B-Instruct<br/>with LoRA"]
+    VERIFY["Claim and citation checks<br/>controlled retry / fallback"]
+    ANSWER["Translated text, sources, status<br/>on-demand local TTS / browser speech"]
+
+    FARMER --> CLIENT --> LANGUAGE --> QUERY --> LOCAL --> FILTER --> DECISION
+    DECISION -- "Yes: auto/never" --> GENERATE --> VERIFY --> ANSWER
+    DECISION -- "No: auto, or always (default)" --> LIVE
+    LIVE -- "Current-request web passages; local evidence may be retained" --> GENERATE
+  end
+
+  subgraph OFFLINE["2. Offline knowledge construction"]
+    PDF["Research PDFs"]
+    PARSE["Extract and parse PDFs<br/>optional OCR"]
+    METADATA["Extract source metadata"]
+    PREPROCESS["Preprocess and chunk text"]
+    UNITS["Build knowledge units<br/>attach source provenance"]
+    VALIDATE["Validate and assign state"]
+    CANONICAL["Canonical dataset"]
+    INDEX["Build indexes<br/>TF-IDF + typed graph; optional FAISS"]
+
+    PDF --> PARSE --> METADATA --> PREPROCESS --> UNITS --> VALIDATE --> CANONICAL --> INDEX
+    INDEX -- "Loaded by FastAPI at startup/restart" --> LOCAL
+  end
+
+  subgraph REVIEW["3. Scholarly research review"]
+    STORE["Research Store<br/>pending_review"]
+    HUMAN["CLI human review<br/>named reviewer verifies or rejects"]
+    PUBLISH["Verified publication<br/>dataset merge and index rebuild"]
+
+    STORE --> HUMAN --> PUBLISH --> CANONICAL
+  end
+
+  subgraph MODEL["4. Separate model lifecycle"]
+    SFT["Construct evidence-context SFT data"]
+    LORA["LoRA fine-tuning"]
+    RUNTIME["Load base model and adapter"]
+
+    CANONICAL --> SFT --> LORA --> RUNTIME --> GENERATE
+  end
+
+  LIVE -. Newly discovered records staged as pending_review .-> STORE

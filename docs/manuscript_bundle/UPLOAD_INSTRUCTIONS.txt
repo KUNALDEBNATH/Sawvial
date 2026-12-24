@@ -1,0 +1,12 @@
+Overleaf Upload Instructions
+
+1. Upload this ZIP as a new Overleaf project.
+2. Set main.tex as the project's main document.
+3. Select pdfLaTeX as the compiler.
+4. Keep the IEEE Access class/font files beside main.tex and preserve the
+   docs/assets/ directory, which contains the workflow figure and evaluation
+   plots used by the source.
+5. Compile the project; main.pdf is also included as a checked reference copy.
+
+The archive retains the supplied template examples and supplementary images.
+They are not replacements for the SAWVIAL manuscript source.

@@ -1,0 +1,58 @@
+section,reported_item,value,source_artifact,measurement_type,caveat
+Corpus,Source documents,262,dataset/documents.jsonl,Raw artifact count,All records are labeled research_paper; this label does not establish peer-review status
+Corpus,Knowledge units,17730,dataset/knowledge_units.jsonl,Raw artifact count,Current repository snapshot
+Corpus,Retained QA pairs,4340,dataset/qa.jsonl,Raw artifact count,Current repository snapshot
+Corpus,Validated units,6732,dataset/knowledge_units.jsonl,Status distribution,Automated validation is not human verification
+Corpus,Evidence-only units,6802,dataset/knowledge_units.jsonl,Status distribution,Not answerable by default
+Corpus,Needs-review units,4196,dataset/knowledge_units.jsonl,Status distribution,Not answerable by default
+Corpus,Verified units,0,dataset/knowledge_units.jsonl,Status distribution,No current units are human-verified
+Corpus,Documents missing DOI,154,dataset/documents.jsonl,Metadata audit,Missing DOI does not imply invalid content
+Corpus,Documents missing publication year,29,dataset/documents.jsonl,Metadata audit,Missing year is not inferred
+QA audit,Matched historical audit candidates,6563,dataset/qa_audit.json,Earlier matched cohort,Not the same snapshot as current qa.jsonl
+QA audit,Rejected candidates,2779,dataset/qa_audit.json,Earlier matched cohort,Rejected construction candidate is not necessarily a wrong agronomic answer
+QA audit,Retained candidates,3784,dataset/qa_audit.json,Earlier matched cohort,Earlier matched cohort only
+QA audit,Rejection rate,42.34%,dataset/qa_audit.json,Derived from matched cohort,Not calculated from current retained and rejected files
+Index,Build date,2026-11-14,index/index_metadata.json,Build metadata,Snapshot-specific
+Index,Indexed records,5926,index/index_metadata.json,Index metadata,All records are validated
+Index,Indexed verified records,0,index/index_metadata.json,Index status count,No expert-verified units
+Index,TF-IDF lexical features,282812,index/index_metadata.json,Index metadata,Feature dimensions rather than document count
+Index,Dense encoder,sentence-transformers/all-MiniLM-L6-v2,index/index_metadata.json,Index configuration,Active dense retrieval artifact
+Index,Dense embedding dimensions,384,index/index_metadata.json,Index configuration,Configuration value
+Index,Typed graph nodes and edges,280 nodes; 51999 edges,index/index_metadata.json,Index metadata,Graph candidates fill unused slots; do not change RRF ordering
+Index,Dataset fingerprint matches current units,Yes,index/index_metadata.json plus dataset/knowledge_units.jsonl,Integrity check,"Confirms artifact alignment, not answer quality"
+Retrieval evaluation,Test cases,300,eval_results/retrieval_only-20261116-214846.json,Automatic held-out evaluation,Gold unit IDs are automatically assigned and require agronomist validation
+Retrieval evaluation,Seed and document holdout,42; 5% (18 documents),eval_results/retrieval_only-20261116-214846.json,Evaluation configuration,Automatic split
+Retrieval evaluation,Metric depth,10,eval_results/retrieval_only-20261116-214846.json,Evaluation configuration,Combined retriever only
+Retrieval evaluation,Recall@1,0.0733,eval_results/retrieval_only-20261116-214846.json,Evaluator-reported metric,Automatic relevance label
+Retrieval evaluation,Recall@5,0.2267,eval_results/retrieval_only-20261116-214846.json,Evaluator-reported metric,Automatic relevance label
+Retrieval evaluation,Recall@10,0.2867,eval_results/retrieval_only-20261116-214846.json,Evaluator-reported metric,Automatic relevance label
+Retrieval evaluation,Precision@1,0.0733,eval_results/retrieval_only-20261116-214846.json,Derived metric,One automatic gold unit per case; not evaluator-reported
+Retrieval evaluation,Precision@5,0.0453,eval_results/retrieval_only-20261116-214846.json,Derived metric,One automatic gold unit per case; not evaluator-reported
+Retrieval evaluation,Precision@10,0.0287,eval_results/retrieval_only-20261116-214846.json,Derived metric,One automatic gold unit per case; not evaluator-reported
+Retrieval evaluation,MRR,0.1385,eval_results/retrieval_only-20261116-214846.json,Evaluator-reported metric,Automatic relevance label
+Retrieval evaluation,NDCG@5 and NDCG@10,0.1543; 0.1738,eval_results/retrieval_only-20261116-214846.json,Evaluator-reported metric,Automatic relevance label
+Retrieval evaluation,Document-hit@5 and document-hit@10,0.4133; 0.4500,eval_results/retrieval_only-20261116-214846.json,Evaluator-reported metric,Source-document hit is less strict than exact unit match
+Retrieval evaluation,Empty-result rate,0.0333,eval_results/retrieval_only-20261116-214846.json,Evaluator-reported metric,Automatic evaluation
+Retrieval evaluation,Mean P50 P95 latency,126.7; 84.1; 255.3 ms,eval_results/retrieval_only-20261116-214846.json,Evaluator-reported runtime,Specific test environment
+Retrieval evaluation,Curated crop/general/unsupported invariants,8/8; 3/3; 4/4,eval_results/retrieval_only-20261116-214846.json,Curated checks,Not answer-quality accuracy
+API evaluation,Requests and expected answerability,36; 31 answerable; 5 unanswerable,eval_results/llm-metrics-20261114-123415.json,Automatic API evaluation,Small automatically labelled cohort
+API evaluation,TP TN FP FN,31; 5; 0; 0,eval_results/llm-metrics-20261114-123415.json,Answerability classification,Agreement with expected labels is not semantic correctness
+API evaluation,Precision recall F1,1.0; 1.0; 1.0,eval_results/llm-metrics-20261114-123415.json,Automatic classification metrics,Do not interpret as agronomic accuracy
+API evaluation,Answered rate,0.8611,eval_results/llm-metrics-20261114-123415.json,Automatic API metric,Across 36 requests
+API evaluation,Mean citation coverage,0.502,eval_results/llm-metrics-20261114-123415.json,Automatic API metric,Citation presence does not establish claim support
+API evaluation,Mean cited-source ratio among answered cases,0.2978,eval_results/llm-metrics-20261114-123415.json,Automatic API metric,Across 31 answered cases
+API evaluation,Invalid citations,0,eval_results/llm-metrics-20261114-123415.json,Automatic API check,Does not establish citation relevance or entailment
+API evaluation,Claim checks passed/no citation/no content,46/103/1,eval_results/llm-metrics-20261114-123415.json,Lexical checks,Not semantic entailment
+API evaluation,Response statuses supported/partial/extractive/insufficient/not-applicable,8/21/2/4/1,eval_results/llm-metrics-20261114-123415.json,Automatic response classification,Automatic labels
+API evaluation,Mean P50 P95 warm latency,11037.4; 9554.4; 25070.2 ms,eval_results/llm-metrics-20261114-123415.json,Runtime result,Excludes first request
+API evaluation,Mean retrieval/generation/grounding stage times,57.9; 5289.1; 4855.9 ms,eval_results/llm-metrics-20261114-123415.json,Runtime result,No concurrency or peak-memory test
+Model,Base model,Qwen/Qwen2.5-1.5B-Instruct,llm/sawvial-lora/sawvial_train_info.json,Training configuration,Pretrained model with LoRA adapter
+Model,LoRA rank alpha dropout,16; 32; 0.05,llm/sawvial-lora/adapter_config.json,Adapter configuration,Configuration does not prove quality gains
+Model,Training examples and source documents,3590 train / 320 validation; 237 / 18 documents,llm/sft/train.jsonl and validation split metadata,Training configuration,Document-separated split
+Model,Training steps and epochs,440 steps; 2 epochs,llm/sawvial-lora/checkpoint-440/trainer_state.json,Training log,Training loss is not answer correctness
+Model,Last logged validation loss,0.01262 at step 400,llm/sawvial-lora/checkpoint-440/trainer_state.json,Training log,Pre-final step; not an answer-quality metric
+Runtime,GPU and total VRAM,RTX 4060 Laptop GPU; 8187 MB,Live health endpoint snapshot (2026-11-14 session record),Point-in-time runtime report,Not a persistent benchmark artifact
+Runtime,Instantaneous VRAM,4397 MB,Live health endpoint snapshot (2026-11-14 session record),Point-in-time runtime report,Not peak memory
+Runtime,PyTorch,2.11.0+cu128,Live health endpoint snapshot (2026-11-14 session record),Runtime configuration,Point-in-time runtime report
+Language and speech,WER CER translation adequacy TTS quality,Not evaluated,No corresponding evaluation artifact,Not measured,Do not infer quality from loaded capability
+Human evaluation,Expert answer correctness and field effectiveness,Not evaluated,No corresponding evaluation artifact,Not measured,Requires agronomist and farmer-centred study

@@ -1,0 +1,14 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Representative related work and implications for this thesis.}}{8}{table.caption.8}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Retrieval-only results on 300 automatically labelled held-out cases.}}{17}{table.caption.10}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces API answerability classification agreement against automatic expected labels (n=36).}}{19}{table.caption.12}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Recorded LoRA training configuration and run facts.}}{21}{table.caption.15}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {C.1}{\ignorespaces Configuration and evidence records available for the reported repository snapshot.}}{31}{table.caption.18}%
+\addvspace {10\p@ }

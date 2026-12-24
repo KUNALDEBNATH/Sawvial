@@ -75,6 +75,36 @@ def test_stale_index_is_rebuilt_to_include_new_records(built, units):
     assert "SWM_000050" in R.ensure_index_bundle(built["index"], built["dataset"])["ids"]
 
 
+def test_stale_dense_index_is_rebuilt_with_the_same_embedding_model(built, monkeypatch):
+    from sawvial.index import faiss_builder
+
+    embedder = object()
+    stale = {"stale": True, "index_meta": {"dense": {"model_name": "test/model"}},
+             "dense_embedder": embedder}
+    fresh = {"stale": False, "index_meta": {"dense": {"model_name": "test/model"}},
+             "dense_embedder": embedder}
+    loaded = iter((stale, fresh))
+    monkeypatch.setattr(R, "load_index_bundle", lambda *_args, **_kwargs: next(loaded))
+    seen = {}
+    monkeypatch.setattr(
+        faiss_builder, "build_index",
+        lambda _units, _index_dir, **kwargs: seen.update(kwargs),
+    )
+
+    result = R.ensure_index_bundle(built["index"], built["dataset"])
+
+    assert result is fresh and seen["dense_embedder"] is embedder
+
+
+def test_stale_dense_index_does_not_silently_drop_dense_retrieval(built, monkeypatch):
+    stale = {"stale": True, "index_meta": {"dense": {"model_name": "missing/model"}},
+             "dense_embedder": None}
+    monkeypatch.setattr(R, "load_index_bundle", lambda *_args, **_kwargs: stale)
+
+    with pytest.raises(RuntimeError, match="embedding model is unavailable"):
+        R.ensure_index_bundle(built["index"], built["dataset"])
+
+
 def test_index_built_with_another_scikit_learn_is_rebuilt(built):
     meta = json.loads((built["index"] / "index_metadata.json").read_text()); meta["sklearn_version"] = "0.0.1"
     (built["index"] / "index_metadata.json").write_text(json.dumps(meta))

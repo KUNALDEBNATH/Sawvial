@@ -1,0 +1,14 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces SAWVIAL system architecture reconstructed from the project repository. The diagram separates query-time processing from offline data construction and human review.}}{11}{figure.caption.9}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Held-out retrieval measures for the combined retriever. The values are automatic-label metrics, not agronomic answer-quality scores.}}{18}{figure.caption.11}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces API answerability classification metrics. The perfect scores represent agreement with a small set of automatic labels, not agronomic accuracy.}}{19}{figure.caption.13}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Mean API stage time over 36 requests. End-to-end latency also includes other request processing and is reported separately in the text.}}{21}{figure.caption.14}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {B.1}{\ignorespaces SAWVIAL workflow overview. The diagram distinguishes online query handling from offline knowledge construction, research review, and model adaptation.}}{30}{figure.caption.17}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }

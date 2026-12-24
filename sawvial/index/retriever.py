@@ -23,6 +23,7 @@ import numpy as np
 import scipy.sparse as sp
 
 from sawvial.index.faiss_builder import FORMAT_VERSION, file_sha256
+from sawvial.index.graph import GRAPH_SCHEMA_VERSION, build_graph_index, graph_candidate_ids
 
 log = logging.getLogger("sawvial.retriever")
 
@@ -50,7 +51,9 @@ CROP_SYNONYMS: Dict[str, List[str]] = {
     # crops that may be asked about even if the knowledge base has no evidence for them
     "banana": ["banana"], "mango": ["mango"], "brinjal": ["brinjal", "eggplant", "aubergine"],
     "cabbage": ["cabbage"], "cauliflower": ["cauliflower"], "tea": ["tea plant", "tea garden"],
-    "coffee": ["coffee"], "jute": ["jute"], "okra": ["okra"], "citrus": ["citrus", "orange", "lemon"],
+    "coffee": ["coffee"], "jute": ["jute"], "okra": ["okra", "lady's finger", "ladies finger", "bhindi"],
+    "cucumber": ["cucumber", "khira"], "carrot": ["carrot", "gajar"],
+    "citrus": ["citrus", "orange", "lemon"],
     "apple": ["apple"], "grape": ["grape"], "papaya": ["papaya"], "coconut": ["coconut"],
     "turmeric": ["turmeric"], "ginger": ["ginger"], "millet": ["millet"],
 }
@@ -60,8 +63,13 @@ MULTI_CROP_QUESTION = re.compile(
 
 QUERY_SYNONYMS: Dict[str, List[str]] = {
     "wue": ["water use efficiency"], "iwue": ["irrigation water use efficiency"],
+    "ec": ["electrical conductivity"], "conductivity": ["electrical conductivity"],
     "fym": ["farmyard manure"], "soc": ["soil organic carbon"], "npk": ["nitrogen phosphorus potassium"],
+    "earth": ["soil"], "dirt": ["soil"],
     "drip": ["drip irrigation", "micro irrigation"], "sprinkler": ["sprinkler irrigation"],
+    "water": ["irrigation", "watering", "moisture"], "spacing": ["spaced", "row spacing"],
+    "sunlight": ["sunshine", "light requirement"], "harvest": ["harvesting", "maturity"],
+    "buttoning": ["premature curding", "curd initiation"],
     "irrigate": ["irrigation"], "irrigating": ["irrigation"], "watering": ["irrigation"],
     "salty": ["salinity", "saline"], "salt": ["salinity"], "alkaline": ["sodicity", "alkalinity"],
     "fertile": ["fertility"], "fertiliser": ["fertilizer"], "fertilisers": ["fertilizer"],
@@ -72,7 +80,7 @@ QUERY_SYNONYMS: Dict[str, List[str]] = {
     "tillage": ["conservation tillage", "zero tillage"], "yield": ["productivity"],
     "acidic": ["acidity", "lime"], "lime": ["liming"],
 }
-_ABBREV = {"WUE", "IWUE", "FYM", "SOC", "NPK"}
+_ABBREV = {"WUE", "IWUE", "FYM", "SOC", "NPK", "EC"}
 
 
 def expand_query(text: str) -> str:
@@ -114,7 +122,8 @@ def load_index_bundle(index_dir: str | Path, dataset_dir: str | Path,
         raise IndexRebuildNeeded(f"Index at {idx} uses an old format (no format_version={FORMAT_VERSION}). "
                                  f"Rebuild it with: {REBUILD_HINT}")
 
-    missing_files = [n for n in ("id_map.json", "lexical_vectorizer.joblib", "lexical_matrix.npz")
+    missing_files = [n for n in ("id_map.json", "lexical_vectorizer.joblib", "lexical_matrix.npz",
+                                 "graph_index.json")
                      if not (idx / n).exists()]
     if missing_files:
         raise IndexRebuildNeeded(f"Index at {idx} is incomplete (missing {', '.join(missing_files)}; the large index "
@@ -125,6 +134,9 @@ def load_index_bundle(index_dir: str | Path, dataset_dir: str | Path,
         raise IndexRebuildNeeded(f"Index at {idx} was built with scikit-learn {built_with}, this is {sklearn.__version__}. "
                                  f"Rebuild it with: {REBUILD_HINT}")
     ids = json.loads((idx / "id_map.json").read_text(encoding="utf-8"))
+    graph = json.loads((idx / "graph_index.json").read_text(encoding="utf-8"))
+    if graph.get("schema_version") != GRAPH_SCHEMA_VERSION:
+        raise IndexRebuildNeeded(f"Index at {idx} has an incompatible graph sidecar. Rebuild with: {REBUILD_HINT}")
     try:
         vectorizer = joblib.load(idx / "lexical_vectorizer.joblib")
     except Exception as exc:                                  # corrupt / incompatible pickle
@@ -159,7 +171,7 @@ def load_index_bundle(index_dir: str | Path, dataset_dir: str | Path,
 
     bundle: Dict[str, Any] = {
         "ids": ids, "vectorizer": vectorizer, "matrix": matrix, "units_by_id": units,
-        "index_meta": meta, "stale": stale, "crop_names": crop_names,
+        "index_meta": meta, "stale": stale, "crop_names": crop_names, "graph": graph,
         "dense_index": None, "dense_embedder": None, "_crop_masks": {},
     }
     if meta.get("dense") and (idx / "faiss.index").exists():
@@ -173,6 +185,20 @@ def load_index_bundle(index_dir: str | Path, dataset_dir: str | Path,
             log.warning("Dense index present but unusable (%s); using lexical retrieval only", exc)
             bundle["dense_index"] = bundle["dense_embedder"] = None
     return bundle
+
+
+def _answerable_mask(bundle: Dict[str, Any]) -> np.ndarray:
+    mask = bundle.get("_answerable_mask")
+    if mask is None:
+        from sawvial.eligibility import is_answerable
+
+        mask = np.fromiter(
+            (is_answerable(bundle["units_by_id"][uid]) for uid in bundle["ids"]),
+            dtype=bool,
+            count=len(bundle["ids"]),
+        )
+        bundle["_answerable_mask"] = mask
+    return mask
 
 
 _ALL_CROP_PATTERNS = {c: _crop_pattern(forms) for c, forms in CROP_SYNONYMS.items()}
@@ -244,7 +270,13 @@ def ensure_index_bundle(index_dir: str | Path, dataset_dir: str | Path, load_den
     log.warning("Rebuilding the search index automatically: %s", reason)
     with open(ds_file, encoding="utf-8") as f:
         units = [json.loads(line) for line in f if line.strip()]
-    build_index(units, index_dir, dataset_file=ds_file)
+    dense_embedder = bundle.get("dense_embedder") if bundle else None
+    if bundle and bundle["index_meta"].get("dense") and dense_embedder is None:
+        raise RuntimeError(
+            "The stale index includes dense retrieval, but its embedding model is unavailable. "
+            "Restore the model cache or explicitly rebuild the index with --dense."
+        )
+    build_index(units, index_dir, dataset_file=ds_file, dense_embedder=dense_embedder)
     return load_index_bundle(index_dir, dataset_dir, load_dense_model)
 
 
@@ -264,7 +296,9 @@ def bundle_from_units(units: List[Dict[str, Any]], statuses: frozenset, origin: 
              if isinstance(c, str) and c.strip()}
     return {"ids": [u["id"] for u in eligible], "vectorizer": vec, "matrix": matrix,
             "units_by_id": {u["id"]: u for u in eligible}, "index_meta": {"n_units": len(eligible), "memory": True},
-            "stale": False, "crop_names": crops, "dense_index": None, "dense_embedder": None,
+            "stale": False, "crop_names": crops, "graph": build_graph_index(eligible),
+            "dense_index": None, "dense_embedder": None,
+            "_answerable_mask": np.ones(len(eligible), dtype=bool),
             "_crop_masks": {}, "origin": origin}
 
 
@@ -297,7 +331,8 @@ def crop_mask(bundle: Dict[str, Any], crop: str) -> np.ndarray:
             ku = bundle["units_by_id"][uid]
             labels = {str(c).strip().lower() for c in ku.get("context", {}).get("crop", [])}
             evidence = ku["knowledge"]["evidence"]
-            if crop in labels or pat.search(evidence):
+            title = str(ku.get("source", {}).get("title") or "")
+            if crop in labels or pat.search(evidence) or pat.search(title):
                 mask[pos] = _other_crops_near_mention(evidence, crop) <= 1
         cache[crop] = mask
     return cache[crop]
@@ -307,13 +342,16 @@ def query(bundle: Dict[str, Any], embedder, query_text: str, top_k: int = 5,
           crops: Optional[List[str]] = None) -> List[Dict[str, Any]]:
     """Ranked, eligible, optionally crop-filtered hits with the full traceable payload."""
     n = len(bundle["ids"])
-    allowed = np.ones(n, dtype=bool)
+    allowed = _answerable_mask(bundle).copy()
     if crops:
-        allowed = np.zeros(n, dtype=bool)
+        crop_allowed = np.zeros(n, dtype=bool)
         for crop in crops:
-            allowed |= crop_mask(bundle, crop)
+            crop_allowed |= crop_mask(bundle, crop)
+        allowed &= crop_allowed
         if not allowed.any():
             return []
+    elif not allowed.any():
+        return []
 
     qvec = bundle["vectorizer"].transform([expand_query(query_text)])
     lex = (bundle["matrix"] @ qvec.T).toarray().ravel()
@@ -330,7 +368,7 @@ def query(bundle: Dict[str, Any], embedder, query_text: str, top_k: int = 5,
 
     if dense is None:
         cand = np.flatnonzero(lex > 0)
-        order = cand[np.argsort(lex[cand])[::-1][:top_k]]
+        order = cand[np.argsort(lex[cand])[::-1]]
         fused = {int(p): float(lex[p]) for p in order}
     else:                                   # reciprocal-rank fusion, k=60
         lex_rank = {int(p): r for r, p in enumerate(np.argsort(lex)[::-1][:200]) if lex[p] > 0}
@@ -338,16 +376,36 @@ def query(bundle: Dict[str, Any], embedder, query_text: str, top_k: int = 5,
         scores = {}
         for p in set(lex_rank) | set(den_rank):
             scores[p] = sum(1.0 / (60 + r[p]) for r in (lex_rank, den_rank) if p in r)
-        order = sorted(scores, key=scores.get, reverse=True)[:top_k]
+        order = sorted(scores, key=scores.get, reverse=True)
         fused = {int(p): scores[p] for p in order}
+
+    graph_crops = crops if crops is not None else detect_crops(query_text, bundle.get("crop_names"))
+    graph_ids = graph_candidate_ids(bundle.get("graph", {}), query_text, graph_crops)
+    positions = {uid: pos for pos, uid in enumerate(bundle["ids"])}
+    graph_order = [positions[uid] for uid in graph_ids if uid in positions and allowed[positions[uid]]]
+    graph_position_set = set(graph_order)
+    # Graph membership is a candidate-generation signal, not a relevance score. Keep
+    # lexical/RRF ordering intact and use graph-only records only to fill empty slots.
+    order = list(fused)[:top_k]
+    for pos in graph_order:
+        if len(order) >= top_k:
+            break
+        if pos not in fused:
+            order.append(pos)
+            fused[pos] = 0.0
+    fused = {pos: float(fused[pos]) for pos in order}
 
     results = []
     for rank, pos in enumerate(fused, start=1):
         uid = bundle["ids"][pos]
         ku = bundle["units_by_id"][uid]
+        graph_match = pos in graph_order if graph_order else False
         primary = float(lex[pos]) if lex[pos] > 0 else float(dense[pos]) if dense is not None else 0.0
+        if graph_match:
+            primary = max(primary, 0.12)
         results.append({
             "rank": rank, "score": primary, "fused_score": fused[pos],
+            "graph_match": graph_match,
             "dense_score": float(dense[pos]) if dense is not None else None,
             "knowledge_unit_id": uid,
             "evidence": ku["knowledge"]["evidence"],

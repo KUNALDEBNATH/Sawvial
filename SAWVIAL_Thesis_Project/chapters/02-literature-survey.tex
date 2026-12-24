@@ -1,0 +1,59 @@
+\chapter{Literature Survey}
+\label{chap:literature}
+
+\section{Soil and Water Management as an Advisory Domain}
+Soil and water management advice commonly depends on local and crop-specific context. The Food and Agriculture Organization's assessment of land and water resources emphasizes the importance of resource conditions and management setting \citep{fao_swl}. This reinforces a central system requirement: a digital advisor should preserve the stated conditions of a source rather than reduce all evidence to a context-free instruction.
+
+Machine-learning and sensor-oriented irrigation systems address a related but distinct problem. Akshay and Ramesh describe a machine-learning approach to smart irrigation \citep{akshay2020}, while Swetha et al. report an IoT-based crop water-management system \citep{swetha2021}. These lines of work foreground sensing, prediction, or actuation. SAWVIAL instead focuses on question-driven access to research and extension evidence. It does not claim to measure field moisture or control irrigation equipment.
+
+Agricultural extension research also highlights the social and institutional context of advice. Cook et al. review humanising agricultural extension and the relationships through which advisory services are delivered \citep{cook2021}. This is relevant to the role of conversational software: a chatbot can improve access to documented information, but it does not replace the human relationships, local diagnosis, or accountability associated with extension services.
+
+\section{Conversational Agricultural Advisory Systems}
+FarmChat explored a conversational agent for farmer queries, demonstrating an early application of dialogue interaction in an agricultural setting \citep{farmchat2018}. AgAsk focuses on answering farmers' questions from scientific documents, bringing document retrieval and evidence use closer to the problem addressed by SAWVIAL \citep{koopman2024}. The AgXQA benchmark advances evaluation of agricultural extension question answering by providing a dedicated benchmark task \citep{kpodo2024}.
+
+Other recent systems examine broader language-model use in agriculture. Farmer.Chat reports scaling AI-powered agricultural services for smallholder farmers \citep{farmerchat2024}. CottonBot combines language-model retrieval with an irrigation-advisory and agentic-tool framing \citep{cottonbot2025}. Tzachor et al. discuss the opportunities and cautions associated with large language models in agricultural extension services \citep{tzachor2023}. Together, this work indicates a shift from fixed menu-based interfaces toward conversational access, while leaving unresolved questions about evidence quality, local applicability, independent evaluation, and human oversight.
+
+Agricultural language understanding is not limited to question answering. Hao et al. study joint agricultural intent detection and slot filling, illustrating the importance of identifying a user's purpose and key entities before selecting information \citep{hao2023}. SAWVIAL uses deterministic query normalization, crop detection, and domain/aspect cues in its current implementation; it should not be confused with a separately evaluated learned intent model.
+
+\section{Retrieval-Augmented Generation}
+Retrieval-augmented generation combines parametric language models with external evidence retrieved for a query \citep{lewis2020}. Dense Passage Retrieval showed how learned representations can support open-domain passage retrieval \citep{karpukhin2020}, while Sentence-BERT provides a method for producing sentence embeddings suitable for semantic comparison \citep{sbert2019}. Lexical weighting remains useful for exact terms and domain vocabulary; TF-IDF is a longstanding term-weighting approach \citep{salton1988}. Reciprocal-rank fusion offers a simple way to combine ranked lists without directly comparing their raw score scales \citep{rrf2009}.
+
+Large-scale similarity search libraries such as FAISS make vector-based nearest-neighbour search practical \citep{faiss2021}. Graph retrieval can represent relations among entities and evidence; GraphRAG is one example of a graph-based retrieval and summarization direction \citep{edge2024}. In SAWVIAL, the typed graph is deliberately not allowed to reorder the lexical/dense fused ranking: graph candidates are used to fill unused slots. This is an implementation-specific choice designed to preserve the measured ranker order.
+
+Retrieval-augmented generation alone does not guarantee factual support. Language models may hallucinate, and citation presence is not equivalent to evidence entailment \citep{huang2025}. RAGAS proposes automated dimensions for evaluating retrieval-augmented generation systems \citep{es2024}; however, the reported SAWVIAL evaluation does not claim to be a RAGAS evaluation. Its current citation and support checks are lexical and structural heuristics, not human or entailment-model judgements.
+
+\section{Multilingual and Voice Interaction}
+The No Language Left Behind effort studies multilingual machine translation at scale, including coverage of many lower-resource languages \citep{nllb2022}. Speech input and output add another layer: language detection, transcription, translation, and speech synthesis can each introduce errors that affect the final advice. The SAWVIAL implementation includes a configured NLLB language mapping, browser speech capabilities, and local speech synthesis paths. The current evidence set does not include translation adequacy, word error rate, character error rate, or listening-quality measurements. Consequently, this thesis documents supported pathways but does not claim validated multilingual equivalence.
+
+\section{Parameter-Efficient Adaptation}
+Low-Rank Adaptation freezes a pretrained model's weights and learns low-rank updates, reducing the number of trainable parameters compared with full fine-tuning \citep{hu2022}. The SAWVIAL training artifacts record a Qwen2.5 instruction model and a LoRA adapter \citep{qwen2024}. A documented training run establishes that adaptation was performed; it does not establish that the adapter improves factual accuracy or user outcomes. Such a claim would require a paired base-versus-adapter evaluation on the same held-out questions, which is not present in the repository evidence.
+
+\section{Comparison of Related Approaches}
+Table~\ref{tab:related-work} summarizes representative studies by task focus and the design question they raise for SAWVIAL. The comparison is qualitative; it is not a head-to-head benchmark because the studies use different data, tasks, and evaluation procedures.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Representative related work and implications for this thesis.}
+\label{tab:related-work}
+\begin{tabularx}{\textwidth}{p{0.19\textwidth} p{0.23\textwidth} X}
+\toprule
+Study & Primary focus & Relation to SAWVIAL and distinction\\
+\midrule
+FarmChat \citep{farmchat2018} & Conversational agent for farmer queries & Establishes farmer-facing dialogue as an interface; SAWVIAL emphasizes provenance-linked retrieval and evidence checks.\\
+AgAsk \citep{koopman2024} & Answering farmer questions from scientific documents & Closest document-grounded advisory direction; SAWVIAL adds a staged corpus review process and explicit repository-level retrieval and latency measurements.\\
+AgXQA \citep{kpodo2024} & Agricultural extension QA benchmark & Shows the need for domain-specific evaluation; SAWVIAL's automatic labels are not a substitute for benchmark or expert annotation.\\
+Farmer.Chat \citep{farmerchat2024} & Scaled AI services for smallholder farmers & Highlights deployment and access considerations; SAWVIAL's current evaluation does not establish field effectiveness.\\
+CottonBot \citep{cottonbot2025} & Cotton and irrigation assistance using LLM-RAG tools & Demonstrates a crop-specific advisory direction; SAWVIAL targets broader soil/water evidence and records a conservative evidence policy.\\
+Smart-irrigation studies \citep{akshay2020,swetha2021} & Sensing, prediction, or automated water management & Address operational irrigation decisions; SAWVIAL is a text/voice evidence-access system and does not sense or actuate field equipment.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Research Gaps and Design Implications}
+The literature and the system requirements point to five practical gaps. First, fluent dialogue does not guarantee that an answer is supported by a specific source. Second, aggregate answerability results do not reveal retrieval omissions or citation quality. Third, many evaluations are task-specific and cannot be compared directly without shared data and annotation. Fourth, multilingual capability needs language-specific measurement rather than an inventory of configured models. Fifth, new information should be governed through provenance and review rather than treated as verified simply because it was retrieved online.
+
+These gaps motivate an architecture that preserves document and knowledge-unit identifiers, separates retrieval scores from generation, checks citations and claims, keeps new research pending review, and reports performance categories separately. They also motivate the cautious interpretation of the results in Chapter~\ref{chap:results}.
+
+\section{Chapter Summary}
+Prior work provides useful precedents in agricultural extension, conversational interfaces, domain benchmarks, information retrieval, multilingual translation, and parameter-efficient adaptation. SAWVIAL integrates selected engineering ideas, but its contribution is not a claim of superiority over prior systems. The following chapter describes the specific implementation and the boundaries of its evidence.

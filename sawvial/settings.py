@@ -90,9 +90,16 @@ MAX_NEW_TOKENS = env_int("SAWVIAL_MAX_NEW_TOKENS", 300)
 MIN_RETRIEVAL_SCORE = float(env_str("SAWVIAL_MIN_RETRIEVAL_SCORE", "0.03"))
 
 # ---- online research ------------------------------------------------------
-# Key-less scholarly search: auto (= OpenAlex + Crossref) | openalex | crossref | none. No API key is used anywhere.
-SEARCH_PROVIDER = env_str("SAWVIAL_SEARCH_PROVIDER", "auto")
+# Search modes: sites (configured agricultural sites only) | auto | openalex | crossref | official | none.
+SEARCH_PROVIDER = env_str("SAWVIAL_SEARCH_PROVIDER", "sites")
+RESEARCH_SOURCE_SITES = env_list(
+    "SAWVIAL_RESEARCH_SOURCE_SITES",
+    "icar.gov.in,agritech.tnau.ac.in,icar-crida.res.in,iiss.icar.gov.in,"
+    "krishikosh.egranth.ac.in,www.iari.res.in,iiwm.icar.gov.in,nbsslup.icar.gov.in,cazri.res.in",
+)
 FETCH_TIMEOUT_S = env_int("SAWVIAL_FETCH_TIMEOUT_S", 20)
+RESEARCH_SEARCH_TIMEOUT_S = env_int("SAWVIAL_RESEARCH_SEARCH_TIMEOUT_S", 10)
+RESEARCH_FETCH_TIMEOUT_S = env_int("SAWVIAL_RESEARCH_FETCH_TIMEOUT_S", 12)
 FETCH_MAX_BYTES = env_int("SAWVIAL_FETCH_MAX_MB", 25) * 1024 * 1024
 FETCH_MAX_REDIRECTS = 3
 RESEARCH_MAX_PDF_PAGES = env_int("SAWVIAL_RESEARCH_MAX_PDF_PAGES", 120)

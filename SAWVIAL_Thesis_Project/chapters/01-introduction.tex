@@ -1,0 +1,46 @@
+\chapter{Introduction}
+\label{chap:introduction}
+
+\section{Background}
+Soil and water management decisions are shaped by interacting conditions: crop and growth stage, soil properties, local climate, irrigation access, drainage, and the management objective. A recommendation that is useful in one setting may not transfer unchanged to another. Agricultural knowledge is also distributed across research papers, technical reports, institutional guidance, and extension material. A practical advisory tool must therefore do more than produce fluent text: it must retrieve relevant evidence, retain its conditions and provenance, and communicate uncertainty when the evidence does not settle a question.
+
+Digital advisory systems can make information easier to search and can provide conversational interfaces to existing sources. Earlier irrigation decision-support work has used sensing and machine-learning pipelines to estimate or schedule water application \citep{akshay2020,swetha2021}. Such systems and literature provide useful engineering precedents, but their purpose is not always to explain a recommendation with source-level evidence. Recent agricultural question-answering systems instead explore conversational interaction, retrieval, and language models \citep{farmchat2018,koopman2024,kpodo2024,farmerchat2024,cottonbot2025}.
+
+This thesis studies the implementation of SAWVIAL, a research-grounded soil and water management advisory prototype. The project combines structured knowledge-unit construction, lexical and dense retrieval, typed graph candidates, language-model generation, claim and citation checks, multilingual input/output paths, and an optional scholarly-research workflow. The system is evaluated as a software prototype; it is not presented as an agronomic authority or a substitute for local extension expertise.
+
+\section{Problem Statement}
+An agricultural question-answering service faces two linked problems. First, it must locate evidence relevant to a question without ignoring crop or management context. Second, it must keep generated statements tied to the retrieved evidence and avoid supplying unsupported details. A fluent response can still be misleading if it drops a qualification, changes a numerical range, cites an irrelevant source, or treats a weakly labelled record as authoritative.
+
+The project problem is therefore framed as follows: \emph{How can a multilingual conversational prototype retrieve traceable soil- and water-management evidence, generate a response constrained by that evidence, and expose its coverage and failure cases in a way that can be inspected?} The implementation also needs to separate automated validation from human review and report evaluation metrics according to what they actually measure.
+
+\section{Motivation}
+Three design considerations motivate the work. First, evidence needs to be represented at a granularity that can be retrieved and cited, rather than treating an entire document as one undifferentiated answer. Second, language models can produce plausible text beyond the available evidence, motivating retrieval-grounded generation and explicit response checks \citep{lewis2020,huang2025}. Third, access through local-language text or speech can reduce interaction barriers, but language support is a capability to be measured rather than a quality claim. SAWVIAL brings these concerns into one inspectable application and records evaluation results separately for retrieval, answerability, citations, and latency.
+
+\section{Objectives}
+The objectives of the project are:
+\begin{enumerate}
+\item To construct a traceable collection of agricultural documents, knowledge units, and question-answer examples focused on soil and water management.
+\item To implement a retrieval pipeline that combines lexical matching with normalized dense embeddings and typed graph candidates, while respecting crop and evidence-eligibility constraints.
+\item To integrate a locally hosted instruction model and a parameter-efficient adapter into a response pipeline that checks citations and sentence-level support against retrieved passages.
+\item To provide text and voice interaction paths with configured multilingual language handling.
+\item To implement an optional scholarly-search and human-review workflow that does not treat newly discovered material as automatically verified corpus content.
+\item To evaluate the current implementation using reproducible, explicitly qualified retrieval, answerability, citation-audit, and latency measurements.
+\end{enumerate}
+
+\section{Scope}
+The thesis covers the current repository snapshot and its documented software components. It describes the corpus build, the active index, the query service, the response verifier, the research-review path, the language and speech components, and the adapter training run. The reported measurements come from automated evaluation artifacts contained in the project.
+
+The thesis does not claim that all source documents are peer-reviewed, that the knowledge units have been approved by agronomists, or that the language model improves answer quality over its base model. The evaluation does not include expert annotation, farmer-centred field trials, translation adequacy scores, speech-recognition error rates, or controlled concurrency and peak-memory benchmarks. These omissions delimit the claims that can be made from the available evidence.
+
+\section{Contributions}
+The project contribution is an integrated and inspectable prototype rather than a new agronomic model. Its engineering contributions are:
+\begin{itemize}
+\item a provenance-bearing dataset and a documented distinction between machine validation, evidence-only records, records needing review, and human verification;
+\item an index that combines normalized lexical and dense retrieval with a typed graph used to fill otherwise unused result slots;
+\item a generation workflow with citation-ID checking, heuristic sentence-support checks, one controlled retry, evidence-oriented fallback paths, and explicit insufficient-evidence outcomes;
+\item a separate workflow for collecting scholarly records, pending human review, and publishing approved material;
+\item a measurement report that keeps retrieval ranking, answerability-label agreement, citation checks, and latency distinct.
+\end{itemize}
+
+\section{Organization of the Thesis}
+Chapter~\ref{chap:literature} surveys agricultural advisory systems and the retrieval, grounding, multilingual, and evaluation methods relevant to SAWVIAL. Chapter~\ref{chap:methodology} describes the data, architecture, algorithms, language handling, and implementation. Chapter~\ref{chap:results} presents the measured results and their limitations. Chapter~\ref{chap:conclusion} summarizes the work and identifies future validation and engineering tasks.

@@ -1,13 +1,14 @@
 """
 sawvial.index.faiss_builder
 ===========================
-Builds the retrieval index as a DERIVED artifact of dataset/knowledge_units.jsonl.
+Builds the retrieval indexes as DERIVED artifacts of dataset/knowledge_units.jsonl.
 
-Index contents (format_version 2), all in ``index/``:
+Index contents (format_version 3), all in ``index/``:
 
     lexical_vectorizer.joblib   fitted TF-IDF vectorizer (re-used for every query)
     lexical_matrix.npz          sparse TF-IDF matrix, one row per answerable record
     id_map.json                 row position -> knowledge_unit_id
+    graph_index.json            typed crop/topic/entity links to traceable evidence units
     index_metadata.json         what was indexed, eligibility rules, dataset fingerprint
     faiss.index                 OPTIONAL dense index (only when a sentence-transformers
                                 model was available at build time) -> hybrid retrieval
@@ -37,9 +38,10 @@ import scipy.sparse as sp
 from sawvial.eligibility import (ANSWERABLE_STATUSES, ELIGIBILITY_RULES_VERSION,
                                  is_answerable)
 from sawvial.embeddings.embedder import make_tfidf_vectorizer
+from sawvial.index.graph import GRAPH_SCHEMA_VERSION, build_graph_index
 
 log = logging.getLogger("sawvial.index")
-FORMAT_VERSION = 2
+FORMAT_VERSION = 3
 
 
 def file_sha256(path: Path) -> str:
@@ -73,6 +75,8 @@ def build_index(units: Iterable[Dict[str, Any]], index_dir: str | Path,
         joblib.dump(vectorizer, tmp / "lexical_vectorizer.joblib")
         sp.save_npz(tmp / "lexical_matrix.npz", matrix)
         (tmp / "id_map.json").write_text(json.dumps(ids), encoding="utf-8")
+        graph = build_graph_index(eligible)
+        (tmp / "graph_index.json").write_text(json.dumps(graph, ensure_ascii=False), encoding="utf-8")
 
         dense_meta = None
         if dense_embedder is not None:
@@ -99,6 +103,9 @@ def build_index(units: Iterable[Dict[str, Any]], index_dir: str | Path,
             "dataset_sha256": file_sha256(Path(dataset_file)) if dataset_file else None,
             "sklearn_version": __import__("sklearn").__version__,      # the saved vectorizer is only valid for this version
             "lexical": {"type": "tfidf(1,2)-sparse-cosine", "n_features": int(matrix.shape[1])},
+            "graph": {"type": "typed_entity_topic_adjacency", "schema_version": GRAPH_SCHEMA_VERSION,
+                      "nodes": len(graph["adjacency"]),
+                      "edges": sum(len(targets) for targets in graph["adjacency"].values())},
             "dense": dense_meta,
         }
         (tmp / "index_metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
@@ -122,6 +129,12 @@ def _sanity_check(path: Path, n: int, dense: bool) -> None:
         raise RuntimeError("index sanity check failed: row count mismatch")
     if matrix.shape[1] != len(vec.vocabulary_):
         raise RuntimeError("index sanity check failed: vocabulary mismatch")
+    graph = json.loads((path / "graph_index.json").read_text(encoding="utf-8"))
+    if graph.get("schema_version") != GRAPH_SCHEMA_VERSION:
+        raise RuntimeError("index sanity check failed: graph schema mismatch")
+    indexed_ids = set(ids)
+    if any(not set(targets) <= indexed_ids for targets in graph.get("adjacency", {}).values()):
+        raise RuntimeError("index sanity check failed: graph references unknown evidence units")
     if dense:
         import faiss
         if faiss.read_index(str(path / "faiss.index")).ntotal != n:

@@ -126,7 +126,7 @@ class FetchResult:
 
 
 def fetch(url: str, *, allowed_types: Iterable[str], max_bytes: Optional[int] = None,
-          timeout: Optional[int] = None, max_redirects: Optional[int] = None,
+          timeout: Optional[float] = None, max_redirects: Optional[int] = None,
           allowed_domains: Optional[Iterable[str]] = None, allow_private: bool = False,
           accept: str = "*/*") -> FetchResult:
     """Download `url` under all the limits above. `allow_private=True` exists for tests only."""

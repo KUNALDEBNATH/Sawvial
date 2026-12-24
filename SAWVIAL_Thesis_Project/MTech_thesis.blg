@@ -1,0 +1,48 @@
+This is BibTeX, Version 0.99e
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: MTech_thesis.aux
+Reallocating 'name_of_file' (item size: 1) to 9 items.
+The style file: ascelike.bst
+Reallocating 'name_of_file' (item size: 1) to 13 items.
+Database file #1: thesis_refer.bib
+You've used 23 entries,
+            2548 wiz_defined-function locations,
+            718 strings with 10636 characters,
+and the built_in function-call counts, 20695 in all, are:
+= -- 1577
+> -- 1937
+< -- 44
++ -- 610
+- -- 606
+* -- 2030
+:= -- 3658
+add.period$ -- 75
+call.type$ -- 23
+change.case$ -- 211
+chr.to.int$ -- 23
+cite$ -- 23
+duplicate$ -- 632
+empty$ -- 1021
+format.name$ -- 734
+if$ -- 3908
+int.to.chr$ -- 1
+int.to.str$ -- 0
+missing$ -- 20
+newline$ -- 117
+num.names$ -- 230
+pop$ -- 248
+preamble$ -- 1
+purify$ -- 350
+quote$ -- 0
+skip$ -- 550
+stack$ -- 0
+substring$ -- 900
+swap$ -- 185
+text.length$ -- 12
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 450
+warning$ -- 0
+while$ -- 175
+width$ -- 0
+write$ -- 344

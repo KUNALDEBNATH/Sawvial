@@ -32,7 +32,7 @@ _UNIT_PATTERN = (
     r"l\s*ha-?1|l/ha|litres?|liters?|days?|hours?|years?)"
 )
 
-_NUMBER = r"[-+]?\d{1,3}(?:,\d{3})*(?:\.\d+)?"
+_NUMBER = r"[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 
 _PERCENT_EFFECT_RE = re.compile(
     rf"(?P<param>[A-Za-z][A-Za-z \-]{{2,40}}?)\s+"
@@ -134,9 +134,12 @@ def extract_structured_facts(text: str) -> List[StructuredFact]:
         span = m.span()
         if overlaps(span):
             continue
+        low, high = _to_float(m.group("lo")), _to_float(m.group("hi"))
+        if low > high:
+            continue
         consumed_spans.append(span)
         facts.append(StructuredFact(fact_type="range", raw_text=m.group(0).strip(),
-                                     low=_to_float(m.group("lo")), high=_to_float(m.group("hi")),
+                                     low=low, high=high,
                                      unit=(m.group("unit") or "").strip() or None))
 
     for m in _MEASUREMENT_RE.finditer(text):

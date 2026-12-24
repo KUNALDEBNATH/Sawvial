@@ -91,18 +91,25 @@ def eval_retrieval(args, cases, curated):
     from sawvial.index.passages import retrieve_passages
     from sawvial.index.retriever import load_index_bundle
     bundle = load_index_bundle(args.index_dir, args.dataset_dir)
-    k, rows, lat = args.top_k, [], []
+    k, metric_k, rows, lat = args.top_k, max(args.top_k, 10), [], []
     for c in cases:
         t = time.perf_counter()
-        r = retrieve_passages(bundle, c["question"], k)
+        r = retrieve_passages(bundle, c["question"], metric_k)
         lat.append((time.perf_counter() - t) * 1000)
         ids = [p["id"] for p in r["passages"]]
         docs = [p["document_id"] for p in r["passages"]]
-        row = {"case_id": c["case_id"], **retrieval_metrics(ids, set(c["relevant_ids"]), k),
-               "doc_hit": float(c["relevant_doc"] in docs[:k]), "n_returned": len(ids)}
+        row = {"case_id": c["case_id"], "question": c["question"],
+               "relevant_ids": c["relevant_ids"], "retrieved_ids": ids,
+               "relevant_doc": c["relevant_doc"], "n_returned": len(ids)}
+        for at_k in (1, 5, 10):
+            row.update(retrieval_metrics(ids, set(c["relevant_ids"]), at_k))
+            row[f"doc_hit@{at_k}"] = float(c["relevant_doc"] in docs[:at_k])
         rows.append(row)
-    heldout = {"n_cases": len(rows), f"recall@{k}": mean(rows, f"recall@{k}"), "mrr": mean(rows, "mrr"),
-               f"ndcg@{k}": mean(rows, f"ndcg@{k}"), "doc_hit@k": mean(rows, "doc_hit"),
+    heldout = {"n_cases": len(rows), "metric_depth": metric_k,
+               "recall@1": mean(rows, "recall@1"), "recall@5": mean(rows, "recall@5"),
+               "recall@10": mean(rows, "recall@10"), "mrr": mean(rows, "mrr"),
+               "ndcg@5": mean(rows, "ndcg@5"), "ndcg@10": mean(rows, "ndcg@10"),
+               "doc_hit@5": mean(rows, "doc_hit@5"), "doc_hit@10": mean(rows, "doc_hit@10"),
                "empty_result_rate": round(sum(r["n_returned"] == 0 for r in rows) / len(rows), 4) if rows else None}
 
     cur = []
@@ -118,8 +125,8 @@ def eval_retrieval(args, cases, curated):
             if ps and not any(any(m.lower() in p["text"].lower() for m in c["must_mention_any"]) for p in ps):
                 ok = False; why.append("no passage mentions the topic")
         elif kind == "unsupported":
-            if ps or not r["crop_missing"]:
-                ok, why = False, [f"expected 'no evidence for {c['crop']}', got {len(ps)} passages"]
+            if ps or not (r["crop_missing"] or r["aspect_unmet"]):
+                ok, why = False, [f"expected no usable local evidence for {c['crop']}, got {len(ps)} passages"]
         elif kind == "general":
             if not ps:
                 ok, why = False, ["no passages"]
@@ -129,7 +136,8 @@ def eval_retrieval(args, cases, curated):
     return {"heldout_retrieval": heldout, "curated": cur,
             "curated_pass_rate_by_type": {t: f"{sum(x['passed'] for x in cur if x['type']==t)}/{sum(1 for x in cur if x['type']==t)}"
                                           for t in sorted({x['type'] for x in cur if x['type'] != 'out_of_scope'})},
-            "retrieval_latency_ms": {"mean": round(statistics.fmean(lat), 1) if lat else None,
+            "retrieval_latency_ms": {"metric_depth": metric_k,
+                                     "mean": round(statistics.fmean(lat), 1) if lat else None,
                                      "p50": pct(lat, .5), "p95": pct(lat, .95)},
             "index": bundle["index_meta"]}
 
@@ -144,7 +152,7 @@ def call_api(url, payload, timeout):
     return body, (time.perf_counter() - t) * 1000
 
 
-def eval_api(args, cases, curated):
+def eval_api(args, cases, curated, progress=None):
     health = json.loads(urlopen(args.api.rstrip("/") + "/api/health", timeout=10).read().decode())
     rows, k = [], args.top_k
     allc = [dict(c, case_id=c["case_id"]) for c in cases[:args.api_limit]] + \
@@ -157,11 +165,18 @@ def eval_api(args, cases, curated):
                       "question": q} for lang, q in (("hi", "मिट्टी की उर्वरता कैसे बढ़ाएं?"),
                                                     ("bn", "মাটির উর্বরতা কীভাবে বাড়ানো যায়?"))]
     for i, c in enumerate(allc):
+        if progress:
+            progress("started", i + 1, len(allc), c, None)
         try:
-            res, ms = call_api(args.api, {"question": c["question"], "language": c.get("language", "en"), "top_k": k},
+            research_mode = "never" if c["type"] == "unsupported" else "auto"
+            res, ms = call_api(args.api, {"question": c["question"], "language": c.get("language", "en"),
+                                          "top_k": k, "research": research_mode},
                                args.timeout)
         except (URLError, TimeoutError, OSError) as exc:
-            rows.append({"case_id": c["case_id"], "type": c["type"], "error": str(exc)})
+            row = {"case_id": c["case_id"], "type": c["type"], "error": str(exc)}
+            rows.append(row)
+            if progress:
+                progress("completed", i + 1, len(allc), c, row)
             continue
         g, srcs = res.get("grounding", {}), res.get("sources", [])
         # `sources` is grouped one entry per source DOCUMENT (api.sources_for merges every passage
@@ -170,10 +185,16 @@ def eval_api(args, cases, curated):
         # document and under-count recall/mrr/ndcg against the per-passage `relevant_ids` gold
         # labels, so flatten the real passage-id list instead.
         retrieved = [pid for s in srcs for pid in (s.get("ids") or [s["id"]])]
-        row = {"case_id": c["case_id"], "type": c["type"], "latency_ms": round(ms, 1), "warmup": i == 0,
+        row = {"case_id": c["case_id"], "type": c["type"], "question": c.get("question"),
+               "latency_ms": round(ms, 1), "warmup": i == 0, "research_mode": research_mode,
                "grounded": bool(res.get("grounded")), "status": g.get("status"),
                "timings_ms": res.get("timings_ms", {}),
                "invalid_citations": len(g.get("invalid_citations", [])),
+               "invalid_citation_ids": g.get("invalid_citations", []),
+               "claim_checks": g.get("claim_checks", []),
+               "evidence_origin": res.get("evidence_origin"),
+               "retrieved_ids": retrieved,
+               "cited_ids": [s["id"] for s in srcs if s.get("cited")],
                "citation_coverage": (g["supported_claims"] / g["claims"]) if g.get("claims") else None,
                "cited_source_ratio": (sum(s["cited"] for s in srcs) / len(srcs)) if srcs else None}
         if c["type"] == "heldout":
@@ -189,6 +210,8 @@ def eval_api(args, cases, curated):
             # that is the field that reflects whether the response was genuinely translated.
             row["answer_in_requested_language"] = res.get("text_language") == c["language"]
         rows.append(row)
+        if progress:
+            progress("completed", i + 1, len(allc), c, row)
     ok = [r for r in rows if "error" not in r]
     steady = [r["latency_ms"] for r in ok if not r["warmup"]]
     answered = [r for r in ok if r["grounded"]]
@@ -202,8 +225,10 @@ def eval_api(args, cases, curated):
                          "invalid_citation_total": sum(r["invalid_citations"] for r in ok),
                          "partially_supported": sum(r["status"] == "partially_supported" for r in ok),
                          "extractive_fallback": sum(r["status"] == "extractive_fallback" for r in ok)},
-            "heldout_retrieval_via_api": {f"recall@{k}": mean([r for r in ok if r["type"] == "heldout"], f"recall@{k}"),
-                                          "mrr": mean([r for r in ok if r["type"] == "heldout"], "mrr")},
+            "heldout_answer_context_gold_hit": {f"recall@{k}": mean(
+                [r for r in ok if r["type"] == "heldout"], f"recall@{k}"),
+                "mrr": mean([r for r in ok if r["type"] == "heldout"], "mrr"),
+                "note": "This scores passages supplied to answer generation, not their original ranking; use retrieval_only for ranking metrics."},
             "unsupported_refused": f"{sum(bool(r.get('correctly_refused')) for r in ok if r['type']=='unsupported')}/"
                                    f"{sum(1 for r in ok if r['type']=='unsupported')}",
             "out_of_scope_refused": f"{sum(bool(r.get('correctly_refused')) for r in ok if r['type']=='out_of_scope')}/"

@@ -1,5 +1,5 @@
 {
-  "taxonomy_version": "1.0.0",
+  "taxonomy_version": "1.1.0",
   "allowed_domains": [
     "soil_management",
     "water_management",
@@ -12,7 +12,8 @@
         "soil_properties": {
           "topics": ["physical_properties", "chemical_properties", "biological_properties",
                      "soil_texture", "soil_structure", "bulk_density", "porosity",
-                     "aggregate_stability", "infiltration", "hydraulic_properties"]
+                     "aggregate_stability", "infiltration", "hydraulic_properties",
+                     "soil_classification"]
         },
         "soil_chemistry": {
           "topics": ["ph", "electrical_conductivity", "organic_carbon", "organic_matter",
@@ -142,7 +143,9 @@
     "rainwater_harvesting": ["rainwater harvesting", "rain water harvesting", "rwh"],
     "groundwater_recharge": ["groundwater recharge", "aquifer recharge", "artificial recharge"],
     "runoff": ["runoff", "surface runoff"],
-    "soil_moisture": ["soil moisture", "soil water content", "volumetric water content", "vwc"]
+    "soil_moisture": ["soil moisture", "soil water content", "volumetric water content", "vwc"],
+    "soil_classification": ["soil classification", "soil types", "soil groups", "soil classes",
+                            "major soil groups", "classification of soils"]
   },
   "context_vocabularies": {
     "soil_types": ["clay", "sandy", "loamy", "silt", "clay loam", "sandy loam",
@@ -151,7 +154,8 @@
     "crops": ["rice", "wheat", "maize", "cotton", "sugarcane", "soybean",
               "groundnut", "sunflower", "mustard", "barley", "jowar", "bajra",
               "ragi", "pulses", "lentil", "chickpea", "pigeon pea", "potato",
-              "tomato", "onion", "chilli", "vegetables", "fruits"],
+              "tomato", "onion", "chilli", "brinjal", "cabbage", "cauliflower",
+              "okra", "cucumber", "carrot", "vegetables", "fruits"],
     "seasons": ["kharif", "rabi", "zaid", "summer", "monsoon", "winter", "pre-kharif"],
     "irrigation_methods": ["drip", "sprinkler", "furrow", "flood", "canal", "borewell",
                             "rainfed", "micro-irrigation", "sub-surface", "basin irrigation"],
@@ -168,7 +172,8 @@
                     "required", "maximum", "minimum", "compared with", "compared to",
                     "treatment", "control", "water requirement", "soil moisture",
                     "irrigation interval", "yield", "soil loss", "runoff",
-                    "evapotranspiration", "correlated", "significant"],
+                    "evapotranspiration", "correlated", "significant",
+                    "grows well", "best soil", "soil groups", "soil classification", "categorized"],
     "section_weights": {
       "abstract": 1.4,
       "results": 1.5,

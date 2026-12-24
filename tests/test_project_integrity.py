@@ -22,7 +22,7 @@ def test_every_sawvial_module_imports():
     assert not failures, failures
 
 
-@pytest.mark.parametrize("mod", ["api", "build_dataset", "research_cli", "evaluate_rag"])
+@pytest.mark.parametrize("mod", ["api", "build_dataset", "research_cli", "evaluate_rag", "evaluate_llm"])
 def test_entry_points_import(mod):
     importlib.import_module(mod)
 
@@ -58,7 +58,7 @@ def test_required_project_files_exist():
 
 def test_every_settings_variable_is_documented():
     code = "".join(p.read_text(encoding="utf-8") for p in ROOT.rglob("*.py")
-                   if ".git" not in p.parts and "tests" not in p.parts and "node_modules" not in p.parts)
+                   if not {".git", "tests", "node_modules", ".venv", "venv", "__pycache__"}.intersection(p.parts))
     used = set(re.findall(r"SAWVIAL_[A-Z_]+", code)) - {"SAWVIAL_TEST_A"}
     documented = set(re.findall(r"SAWVIAL_[A-Z_]+", (ROOT / ".env.example").read_text()))
     assert used <= documented, sorted(used - documented)
@@ -76,7 +76,7 @@ def test_no_api_keys_or_secret_settings_exist_anywhere():
     banned = re.compile(r"(?i:API_KEY|X-Subscription|Bearer |brave|searxng)|\b[A-Z][A-Z_]*_TOKEN\b")
     hits = []
     for p in list(ROOT.rglob("*.py")) + [ROOT / ".env.example", ROOT / "README.md", ROOT / "requirements.txt", ROOT / "requirements-llm.txt"]:
-        if ".git" in p.parts or "node_modules" in p.parts or p.name.startswith("test_"):
+        if {".git", "node_modules", ".venv", "venv", "__pycache__"}.intersection(p.parts) or p.name.startswith("test_"):
             continue
         for n, line in enumerate(p.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
             if banned.search(line) and "no api key" not in line.lower() and "no api keys" not in line.lower():

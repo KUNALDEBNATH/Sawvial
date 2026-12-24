@@ -43,6 +43,7 @@ _INITIALS = re.compile(r"\b[A-Z]\.(?:\s?[A-Z]\.)*")
 _PAGES_END = re.compile(r"\d{1,4}\s*[,:]\s*\d{1,5}\s*[-–]\s*\d{1,5}\.?\s*$")
 _VOL_PAGES = re.compile(r"\b\d{1,3}\s*\(\d{1,3}\)\s*[,:]\s*\d{1,5}\s*[-–]\s*\d{1,5}")
 _DOI = re.compile(r"doi\.org|doi:\s*10\.", re.I)
+_CITATION_METADATA = re.compile(r"\b(?:vol(?:ume)?|no|pp|pages?|doi|19\d{2}|20\d{2})\b", re.I)
 
 # Instruction-like text inside a source document. Documents are untrusted input.
 _INJECTION = re.compile(
@@ -72,6 +73,22 @@ def injection_flags(text: str) -> list[str]:
     return sorted({m.group(0).lower().strip() for m in _INJECTION.finditer(text or "")})
 
 
+def is_title_or_citation(evidence: str, title: Optional[str]) -> bool:
+    """Reject a source title followed only by short bibliographic metadata as answer evidence."""
+    if not evidence or not title:
+        return False
+    title_words = re.findall(r"[a-z0-9]+", title.casefold())
+    evidence_words = re.findall(r"[a-z0-9]+", evidence.casefold())
+    if len(title_words) < 5:
+        return False
+    if evidence_words == title_words:
+        return True
+    if evidence_words[:len(title_words)] != title_words:
+        return False
+    suffix = evidence_words[len(title_words):]
+    return len(suffix) <= 24 and bool(_CITATION_METADATA.search(" ".join(suffix[:4])))
+
+
 def is_usable_evidence(evidence: str, title: Optional[str] = None) -> bool:
     ev = (evidence or "").strip()
     if len(ev) < 80 or len(ev.split()) < 12:
@@ -84,7 +101,8 @@ def is_usable_evidence(evidence: str, title: Optional[str] = None) -> bool:
         return False
     if title:
         t = title.strip()
-        if ev == t or (t in ev and len(ev) < len(t) + 20):
+        if (ev == t or (t in ev and len(ev) < len(t) + 20)
+                or is_title_or_citation(ev, t)):
             return False
     return True
 

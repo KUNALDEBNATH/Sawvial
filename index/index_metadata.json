@@ -1,21 +1,30 @@
 {
-  "format_version": 2,
-  "built_at": "2026-11-06T08:20:55.159600+00:00",
-  "n_units": 462,
+  "format_version": 3,
+  "built_at": "2026-11-20T14:38:09.395171+00:00",
+  "n_units": 7589,
   "answerable_statuses": [
     "validated",
     "verified"
   ],
   "eligibility_rules_version": 2,
   "indexed_status_counts": {
-    "validated": 462
+    "validated": 7589
   },
-  "dataset_file": "C:\\Users\\KUNAL DEBNATH\\Desktop\\sawvial_project\\dataset\\knowledge_units.jsonl",
-  "dataset_sha256": "13f3b84b113b37c6498ec9ef836905de1b29cef531e266188e29fdea7c9c4162",
+  "dataset_file": "dataset.qa-stage-final\\knowledge_units.jsonl",
+  "dataset_sha256": "5ef78bdf7ead6f59d757369d75beab8c0b4872fc66f1f96dc13b3188c7f57992",
   "sklearn_version": "1.7.2",
   "lexical": {
     "type": "tfidf(1,2)-sparse-cosine",
-    "n_features": 10691
+    "n_features": 231631
   },
-  "dense": null
+  "graph": {
+    "type": "typed_entity_topic_adjacency",
+    "schema_version": 1,
+    "nodes": 269,
+    "edges": 59636
+  },
+  "dense": {
+    "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+    "dimension": 384
+  }
 }

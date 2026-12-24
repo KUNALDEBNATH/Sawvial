@@ -18,8 +18,11 @@ never stored as knowledge: only extracted source evidence is.
 from __future__ import annotations
 
 import json
+import hashlib
 import os
+import re
 import threading
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
@@ -76,6 +79,7 @@ class ResearchStore:
     def __init__(self, directory: Optional[Path] = None):
         self.dir = Path(directory or settings.RESEARCH_DIR)
         self.records_file, self.sources_file = self.dir / "records.jsonl", self.dir / "sources.jsonl"
+        self.gaps_file = self.dir / "gaps.jsonl"
         self.downloads, self.reports = self.dir / "downloads", self.dir / "reports"
 
     # ---- sources (documents) ----
@@ -176,3 +180,84 @@ class ResearchStore:
                 if r["id"] in mapping:
                     r["quality"]["published_as"] = mapping[r["id"]]
             _write(self.records_file, rows)
+
+    # ---- unresolved farmer questions --------------------------------------
+    def gaps(self, status: Optional[str] = None) -> List[Dict[str, Any]]:
+        rows = _read(self.gaps_file)
+        return [r for r in rows if status is None or r["knowledge_gap_status"] == status]
+
+    def record_gap(self, question: str, understanding: Dict[str, Any], *,
+                   local_evidence_count: int, local_evidence_relevant: bool,
+                   online_research_attempted: bool, research_outcome: str,
+                   status: str = "unresolved") -> Dict[str, Any]:
+        """Create or update one durable gap record; never stores generated answers."""
+        allowed = {"unresolved", "awaiting_clarification", "research_pending_review",
+                   "resolved_by_local_evidence"}
+        if status not in allowed:
+            raise ValueError(f"invalid knowledge-gap status {status!r}")
+        normalized = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", question).strip()).casefold()
+        if not normalized:
+            raise ValueError("a non-empty question is required for gap tracking")
+        key = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+        now = datetime.now(timezone.utc).isoformat()
+        query = dict(understanding)
+        with _lock_for(self.gaps_file):
+            rows = _read(self.gaps_file)
+            existing = next((row for row in rows if row["query_key"] == key), None)
+            attempt = {
+                "at": now,
+                "local_evidence_count": max(0, int(local_evidence_count)),
+                "local_evidence_relevant": bool(local_evidence_relevant),
+                "online_research_attempted": bool(online_research_attempted),
+                "research_outcome": research_outcome,
+                "knowledge_gap_status": status,
+            }
+            if existing is None:
+                existing = {
+                    "query_key": key,
+                    "original_question": question,
+                    "created_at": now,
+                    "attempt_count": 0,
+                    "history": [],
+                }
+                rows.append(existing)
+            existing.update({
+                "updated_at": now,
+                "crop": query.get("crops", []),
+                "domain": query.get("domain"),
+                "subdomains": query.get("subdomains", []),
+                "problems": query.get("problems", []),
+                "intent": query.get("intent"),
+                "local_evidence_available": attempt["local_evidence_count"] > 0,
+                "local_evidence_count": attempt["local_evidence_count"],
+                "local_evidence_relevant": attempt["local_evidence_relevant"],
+                "online_research_attempted": attempt["online_research_attempted"],
+                "research_outcome": research_outcome,
+                "knowledge_gap_status": status,
+            })
+            existing["attempt_count"] += 1
+            existing["history"].append(attempt)
+            _write(self.gaps_file, rows)
+            return dict(existing)
+
+    def unresolved_gaps(self, limit: Optional[int] = None) -> List[Dict[str, Any]]:
+        """Questions available for a later research run or clarification follow-up."""
+        rows = [r for r in self.gaps() if r["knowledge_gap_status"] in {
+            "unresolved", "awaiting_clarification", "research_pending_review"}]
+        rows.sort(key=lambda r: r.get("updated_at", ""))
+        return rows if limit is None else rows[:max(0, limit)]
+
+    def resolve_gap(self, question: str) -> bool:
+        """Mark an existing gap resolved after a later local retrieval succeeds."""
+        normalized = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", question).strip()).casefold()
+        key = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+        with _lock_for(self.gaps_file):
+            rows = _read(self.gaps_file)
+            row = next((item for item in rows if item["query_key"] == key), None)
+            if row is None:
+                return False
+            row["knowledge_gap_status"] = "resolved_by_local_evidence"
+            row["research_outcome"] = "resolved_by_local_evidence"
+            row["updated_at"] = datetime.now(timezone.utc).isoformat()
+            _write(self.gaps_file, rows)
+            return True

@@ -26,7 +26,7 @@
     return err;
   }
 
-  window.sawvialAsk = async function (question, language, history, requestId, onStage) {
+  window.sawvialAsk = async function (question, language, history, requestId, onStage, crop) {
     const ctrl = new AbortController();
     requestId = requestId || String(Date.now()) + Math.random().toString(36).slice(2);
     requests[requestId] = ctrl;
@@ -38,6 +38,7 @@
       input_language: "auto",              // the server detects what language the question is written in
       history: history || [],
       request_id: requestId,
+      crop: crop || undefined,             // vegetable chosen on the home page, e.g. "tomato" (optional)
     });
     try {
       let r = await fetch(BASE + "/api/ask/stream", {

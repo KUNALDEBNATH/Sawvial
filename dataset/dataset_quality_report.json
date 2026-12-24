@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-11-20T14:37:40.198611+00:00",
+  "passed": true,
+  "before_after": {
+    "before": {
+      "available": true,
+      "documents": 262,
+      "knowledge_units": 17730,
+      "qa_pairs": 4340,
+      "duplicate_document_ids": 0,
+      "duplicate_knowledge_unit_ids": 0,
+      "repeated_normalized_questions": 3107
+    },
+    "after": {
+      "documents": 267,
+      "knowledge_units": 26020,
+      "qa_pairs": 1561,
+      "duplicate_document_ids": 0,
+      "duplicate_knowledge_unit_ids": 0,
+      "repeated_normalized_questions": 1065
+    }
+  },
+  "integrity": {
+    "generated_at": "2026-11-20T14:37:40.191765+00:00",
+    "passed": true,
+    "documents": 267,
+    "knowledge_units": 26020,
+    "accepted_qa": 1561,
+    "rejected_qa": 688,
+    "issue_counts": {},
+    "issues": []
+  }
+}

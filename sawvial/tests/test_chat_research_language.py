@@ -160,7 +160,7 @@ def test_C_research_fallback_with_english_answer_and_evidence_compared(app_env):
 
 
 def test_C2_local_evidence_wins_and_no_research_when_sufficient(app_env):
-    j = ask(app_env, "mulching moisture conservation in rainfed farming", answer_language="en")
+    j = ask(app_env, "mulching moisture conservation in rainfed farming", answer_language="en", research="auto")
     assert [k for k, _ in app_env.log] == ["local"] and j["research"]["status"] == "not_needed" and j["evidence_origin"] == "local"
 
 
@@ -225,7 +225,7 @@ def test_D5_cancelled_request_is_translated_consistently(app_env):
 
 # ---------------------------------------------------------------- Test E: citations
 def test_E_unsupported_claims_and_fake_citations_never_marked_grounded(app_env):
-    def liar(tok, model, q, passages, mx, history=None, cancel_event=None):
+    def liar(tok, model, q, passages, mx, history=None, cancel_event=None, feedback=None):
         p = passages[0]
         return (f"{p['text'].split('. ')[0].rstrip('.')} [{p['id']}]. Tomato yield doubles with miracle soil [{p['id']}]. "
                 "Always use unlimited pesticide [SWR_999999].")
@@ -291,7 +291,7 @@ def test_local_tomato_irrigation_evidence_does_not_block_research_for_a_soil_que
     assert all(i.startswith("SWR_") for i in fake_llm.seen["ids"])           # the irrigation record was not used for a soil answer
     # ... while a question the local evidence DOES cover is answered locally, without going online
     app_env.log.clear()
-    j2 = ask(app_env, "How much water does tomato need?", answer_language="en")
+    j2 = ask(app_env, "How much water does tomato need?", answer_language="en", research="auto")
     assert [k for k, _ in app_env.log] == ["local"] and j2["evidence_origin"] == "local" and j2["research"]["status"] == "not_needed"
 
 

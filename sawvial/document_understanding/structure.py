@@ -91,6 +91,8 @@ class StructuredDocument:
 
 
 def _is_heading_block(block: TextBlock, body_font_size: float) -> Optional[str]:
+    if block.text.strip().isdigit():
+        return None
     known = _classify_heading(block.text)
     if known:
         return known

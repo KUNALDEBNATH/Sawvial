@@ -1,10 +1,10 @@
 {
-  "build_timestamp": "2026-10-05T09:04:02.572507+00:00",
+  "build_timestamp": "2026-11-20T14:22:38.617571+00:00",
   "software_version": "2.0.0",
-  "taxonomy_version": "1.0.0",
+  "taxonomy_version": "1.1.0",
   "python_version": "3.10.10",
   "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
-  "embedding_offline_mode": true,
+  "embedding_offline_mode": false,
   "chunking_config": {
     "min_chunk_chars": 80,
     "max_chunk_chars": 1600,
@@ -13,5 +13,25 @@
   "extraction_config": {
     "min_importance_score": 0.28,
     "review_importance_score": 0.4
+  },
+  "dataset_version": "2.1",
+  "source_pdf_count": 280,
+  "processed_document_count": 267,
+  "deduplication_statistics": {
+    "documents_removed": 13,
+    "knowledge_units_removed": 1784,
+    "qa_removed": 0,
+    "document_metadata_candidates": 7,
+    "knowledge_unit_review_candidates": 4221,
+    "qa_review_candidates": 41455
+  },
+  "validation_statistics": {
+    "knowledge_units": {
+      "evidence_only": 10663,
+      "validated": 8499,
+      "needs_review": 6858
+    },
+    "qa_accepted": 1561,
+    "qa_rejected": 688
   }
 }

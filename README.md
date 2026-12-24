@@ -1,91 +1,90 @@
-# SAWVIAL — Static Frontend
+# SAWVIAL
 
-A static HTML/CSS/JS frontend for SAWVIAL, a voice-first, multilingual
-agricultural assistant. No build step, no dependencies, no backend.
+**Soil and Water Management Advisory** is a crop-aware, multilingual agricultural
+research assistant. It combines a curated agricultural knowledge base, local
+retrieval, optional scholarly research, and evidence-grounded answer generation.
 
-## File structure
+## System architecture
 
+The diagram below shows the implemented SAWVIAL workflows: online query
+processing, offline knowledge construction, scholarly research review, and the
+separate model lifecycle.
+
+![SAWVIAL system architecture](docs/system-architecture.png)
+
+The main runtime path is:
+
+1. A farmer submits a text or voice question and selects a crop.
+2. The backend detects language and resolves crop and question context.
+3. Local retrieval combines TF-IDF and dense FAISS rankings with typed-graph
+   candidate supplementation, then applies crop and question-aspect checks.
+4. When local evidence is insufficient or research is requested, scholarly
+   discovery can supply evidence for the current response. Newly collected
+   records remain `pending_review` until human verification.
+5. The Qwen2.5-1.5B-Instruct model and PEFT LoRA adapter synthesize an answer
+   from selected evidence.
+6. Grounding and citation checks validate the response; a controlled retry or
+   evidence-based fallback is used when required.
+7. The result is delivered as text and, when enabled, translated or spoken.
+
+Research papers follow a separate offline pipeline: extraction and parsing,
+preprocessing and chunking, knowledge-unit and QA generation, validation and
+deduplication, then canonical dataset and index construction. Human-reviewed
+research can be published and re-indexed into the permanent knowledge base.
+
+For the implementation mapping and editable diagram sources, see
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Quick start
+
+Use Python 3.10 and run commands from the repository root.
+
+```powershell
+py -3.10 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python api.py --mock
 ```
-sawvial/
-├── index.html          Landing page (photo-led marketing page)
-├── ask.html            The assistant — chat UI with sidebar history
-├── language.html       Language selection
-├── help.html           How-to-use guide + FAQ
-├── css/landing.css     Styles for index / language / help
-├── css/chat.css        Styles for the chat UI
-├── js/i18n.js          Every UI string in all 7 languages + applyI18n()/t()
-├── js/script.js        Shared data (languages, demo Q&A) + language helpers
-├── js/chat.js          All chat behaviour: history, answers, mic, playback
-└── assets/             logo/, images/, icons/ — empty by design, see below
+
+The mock mode starts the API without loading the language model. For model-backed
+inference, install `requirements-llm.txt`; install `requirements-dense.txt` for
+optional dense retrieval. Speech dependencies are listed in
+`requirements-speech.txt`. Model downloads and hardware requirements depend on
+the selected runtime configuration.
+
+## Knowledge-base operations
+
+Add a research PDF and rebuild the index:
+
+```powershell
+python build_dataset.py --add_pdf "C:\path\paper.pdf" --build-index
 ```
 
-## How the pages connect
+Online research records are stored for review rather than automatically made
+permanent. The review and publish workflow, record statuses, environment
+settings, and other maintenance commands are documented in
+[docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
+## Evaluation and tests
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest tests -q
+python evaluate_rag.py
 ```
-index.html ──► ask.html ──► language.html (only if no language chosen yet)
-                  ▲                │
-                  └────────────────┘
-```
 
-There is no longer a separate "listening" or "answer" page. Questions and
-answers appear in the same thread, one below the other, like a chat.
+For end-to-end evaluation, start the API and use the `--api` option described
+by `python evaluate_rag.py --help`. The LLM evaluation script is
+`evaluate_llm.py`; its report includes answerability, grounding, citation,
+retrieval, and latency measures.
 
-- Selected language → `localStorage.sawvialLanguage`
-- Chat history → `localStorage.sawvialChats` (array of conversations)
-- Currently open chat → `localStorage.sawvialActiveChat`
+## Repository map
 
-## How to run
-
-Open `index.html` in any browser, or serve the folder with any static
-server (`python3 -m http.server`). A server is recommended — the
-microphone permission and Google Fonts behave better over `http://`
-than over `file://`.
-
-## Interface language
-
-Picking a language does not just change the answers — the entire
-interface changes with it. Every visible string lives in `js/i18n.js`
-as `{ en, hi, bn, ta, te, kn, mr }`.
-
-- In HTML, mark an element with `data-i18n="key"` (or `data-i18n-html`,
-  `data-i18n-ph` for placeholders, `data-i18n-aria` for labels).
-  `applyI18n()` runs on every page load and fills them in.
-- In JS, call `t("key")` for anything rendered dynamically.
-- `<html lang>` is set to the chosen code, so browser hyphenation and
-  screen readers follow along.
-- On `language.html` the page re-renders live as you tap each card, so a
-  farmer can see their own script before committing.
-
-To add a string: add the key to `I18N` with all seven values, then
-reference it. To add a language: add its code to every entry, to
-`languages` in `js/script.js`, and to `SPEECH_LOCALE` in `js/chat.js`.
-
-## What's real and what's simulated
-
-- **Speech-to-text** — `startListening()` in `js/chat.js` uses the browser's
-  Web Speech API (`webkitSpeechRecognition`) when available, with the locale
-  set from the chosen language. If the browser has no speech API, or
-  recognition errors out, it falls back to inserting a demo question so the
-  flow can still be shown. Swap that fallback for your own STT endpoint.
-- **Text-to-speech** — the "Listen" button under each answer uses
-  `speechSynthesis` with the matching Indian locale. Real, not simulated.
-  Replace with your own TTS audio if you want better voices.
-- **Answers** — `respond()` in `js/chat.js` picks from the static
-  `demoAnswers` object in `js/script.js` using keyword matching
-  (`TOPIC_HINTS`). This is the one place to change: call your backend,
-  await the reply, and pass the text into the same `typeOut()` renderer.
-- **Photography** — the landing page hotlinks Unsplash images. Download
-  them into `assets/images/` and switch the `src` attributes if you need
-  the site to work offline.
-
-Everything else — layout, history, persistence, language selection,
-keyboard handling, responsive behaviour, accessibility — is real.
-
-## Deploying
-
-This is a static site — no build command needed.
-
-- **Render**: New Static Site → connect the repo → Build Command: empty
-  → Publish Directory: `.`
-- **Any other static host** (Netlify, GitHub Pages, Vercel): same idea —
-  point it at the repo root, no build step.
+- `api.py` — API and application entry point.
+- `build_dataset.py` — corpus ingestion and index construction.
+- `dataset/` and `index/` — canonical knowledge data and retrieval artifacts.
+- `llm/` — model configuration, LoRA adapter, and training utilities.
+- `research_store/` — online research records and review state.
+- `sawvial/` — browser interface and application modules.
+- `docs/` — architecture and maintenance documentation.

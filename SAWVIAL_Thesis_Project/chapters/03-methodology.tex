@@ -1,0 +1,116 @@
+\chapter{Methodology and System Design}
+\label{chap:methodology}
+
+\section{System Requirements}
+The design follows six functional requirements:
+\begin{enumerate}
+\item ingest agricultural documents and retain source provenance;
+\item convert source text into structured knowledge units and question-answer examples;
+\item exclude records that do not meet the current answerability eligibility policy from the default index;
+\item retrieve evidence using lexical, dense, and typed-graph components, with crop-aware filtering;
+\item generate a response that uses retrieved evidence and checks claim/citation structure before returning it;
+\item keep live-discovered research in a review state until an authorized human approves publication.
+\end{enumerate}
+Non-functional considerations include local model hosting, traceable result payloads, configurable language paths, error-aware external access, and an audit trail that distinguishes an automated check from an expert decision.
+
+\section{Architecture Overview}
+The system is organized into four related flows: offline knowledge construction, online question processing, human review of newly discovered research, and adapter training/runtime loading. Figure~\ref{fig:architecture} shows the implementation architecture. The blue path processes a query; the green path builds the canonical index; the orange path manages research pending review; and the purple path represents the separate model lifecycle.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{system-architecture.png}
+\caption{SAWVIAL system architecture reconstructed from the project repository. The diagram separates query-time processing from offline data construction and human review.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Knowledge-Base Construction}
+The current repository snapshot records 262 source documents, 17,730 knowledge units, and 4,340 retained question-answer pairs. The data pipeline extracts document text, normalizes and structures it, assigns metadata and provenance, constructs evidence/context/QA records, validates candidate units, and writes the canonical dataset. The dataset includes source identifiers so retrieved passages can be connected back to their originating documents.
+
+The dataset status counts are 6,732 validated, 6,802 evidence-only, and 4,196 needs-review units. The count of human-verified units is zero. In this thesis, \emph{validated} therefore means that a record passed the current automated validation and eligibility procedures; it does not mean that an agronomist approved its scientific content. At index-build time, 5,926 eligible records were indexed.
+
+\subsection{Record Representation and Eligibility}
+A knowledge unit associates evidence text with context, retrieval text, source metadata, and a review/validation state. Retrieval eligibility is separate from document presence: a record can exist in the dataset but remain unavailable to the default answer path if it is evidence-only or needs review. This separation limits the risk of treating every extracted text fragment as an answer-bearing item.
+
+\subsection{Index Components}
+The active index records 282,812 lexical TF-IDF features. Dense vectors are generated with \texttt{sentence-transformers/all-MiniLM-L6-v2}; the stored embedding dimension is 384. The embedder normalizes its vectors, so their inner product is cosine similarity. The typed graph contains 280 nodes and 51,999 edges. These are configuration and index-size facts, not direct measures of retrieval quality.
+
+\section{Query Understanding and Retrieval}
+The request path normalizes Unicode and whitespace, applies a small set of frequent transcription/typing corrections, expands selected agricultural synonyms, detects crop mentions, and extracts domain and aspect cues. Crop filtering is applied before ranking, preventing crop-specific queries from using generic records to fill their initial ranked slots.
+
+For lexical retrieval, let $v_q$ be the TF-IDF vector for a query and $v_d$ the vector for a candidate record. The normalized dot product gives the lexical score:
+\[
+s_{\mathrm{lex}}(q,d)=v_q^\top v_d.
+\]
+For dense retrieval, normalized sentence embeddings $e_q$ and $e_d$ yield:
+\[
+s_{\mathrm{dense}}(q,d)=e_q^\top e_d=\cos(e_q,e_d).
+\]
+When both rankings are available, the implementation combines ranks using reciprocal-rank fusion:
+\[
+\mathrm{RRF}(q,d)=\sum_{m\in\{\mathrm{lex},\mathrm{dense}\}}
+\frac{1}{60+r_m(d)},
+\]
+where $r_m(d)$ is the zero-based rank of $d$ in ranking $m$ and the fusion constant is 60. The raw lexical and dense scores are not added directly.
+
+Graph candidates are generated from the typed entity/relationship index and are used to fill result slots left unused by the fused ranking. They do not reorder the lexical/dense RRF results. This distinction matters when interpreting the retrieval measurements: the reported rank metrics apply to the combined retriever as implemented, not to an independently evaluated graph-ranking model.
+
+\section{Evidence-Constrained Generation}
+The query service selects locally retrieved passages and asks the configured Qwen2.5-1.5B-Instruct model with its LoRA adapter to draft a response. A grounding module then checks citation identifiers, sentence-level lexical overlap with cited passages, and certain unsupported-number or overclaim patterns. The verified response is composed from supported sentences. If checks or completeness rules fail, one controlled regeneration attempt can be made with feedback; subsequent paths use extractive or evidence-limited fallbacks, or return an insufficient-evidence response.
+
+The verifier is a deterministic heuristic layer. It does not perform a full semantic entailment proof, does not independently establish that a source is scientifically correct, and cannot replace expert review. The terms ``supported'' and ``partially supported'' in system logs refer to these implementation checks, not to a professional agronomic adjudication.
+
+\begin{algorithm}[htbp]
+\caption{Online evidence-grounded response path}
+\label{alg:online}
+\begin{algorithmic}[1]
+\REQUIRE User query $q$, eligible local index $I$, model $M$
+\ENSURE Response text, source identifiers, response status
+\STATE Normalize $q$ and extract crop/domain/aspect constraints
+\STATE Retrieve crop-eligible lexical and dense candidates from $I$
+\STATE Fuse rankings with RRF; use graph candidates only for unused slots
+\STATE Filter passages for relevance and evidence sufficiency
+\IF{no sufficient evidence is available}
+    \STATE Run the configured scholarly fallback when applicable
+    \STATE Keep discovered records pending review; do not promote them automatically
+\ENDIF
+\STATE Generate a draft from the selected passages with $M$
+\STATE Check citation IDs, lexical support, numbers, and answer completeness
+\IF{the draft fails checks}
+    \STATE Retry once with verifier feedback, then consider extractive fallbacks
+\ENDIF
+\IF{no complete evidence-grounded response can be composed}
+    \STATE Return an explicit insufficient-evidence response
+\ELSE
+    \STATE Return the response, citations, and status
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+
+\section{Scholarly Research and Human Review}
+The optional research path uses scholarly discovery services such as OpenAlex and Crossref and configured official-source feeds. New records are written to a research store with pending-review status. A named reviewer can verify, reject, or correct collected evidence. Approved material is merged into the canonical dataset and the index is rebuilt; discovery alone does not mark a record as verified. This is an important governance boundary between a response-time source and a reusable canonical knowledge item.
+
+\section{Multilingual and Voice Interaction}
+Language detection is script-based and the translation component maps supported language codes through a configured NLLB setup. The browser interface provides text and browser speech input/output, while local speech models are configured for a subset of languages. A request can therefore pass through language detection, translation, query understanding, local retrieval, generation, and response translation/speech. The current evidence does not quantify error accumulation across these stages, so the component inventory should not be read as a language-quality score.
+
+\section{Model Adaptation}
+The language model uses a low-rank adapter. If $W_0$ is a frozen pretrained weight matrix, the adapted weight is expressed as
+\[
+W=W_0+\Delta W,\qquad
+\Delta W=\frac{\alpha}{r}BA,
+\]
+where $A$ and $B$ are trainable low-rank matrices, $r$ is adapter rank, and $\alpha$ is a scaling parameter \citep{hu2022}. The configured adapter has rank 16, alpha 32, and dropout 0.05. The training setup uses evidence-context examples and a document-separated training/validation split. The base weights are not reported as independently evaluated against the adapter on answer correctness.
+
+The recorded split contains 3,590 training examples from 237 source documents and 320 validation examples from 18 documents. The training log records two epochs and 440 global steps. The latest recorded validation loss in the reported run is 0.01262 at step 400. This loss is useful for describing the optimization run, but it is not evidence that answers are factually correct or better than the base model.
+
+\section{Evaluation Design}
+Evaluation is separated into four evidence categories:
+\begin{itemize}
+\item \textbf{Retrieval-only:} exact-unit and source-document ranking measures on automatically labelled held-out questions.
+\item \textbf{API answerability:} agreement between expected answerability labels and the API's grounded/not-grounded response field.
+\item \textbf{Citation and claim audit:} automatically counted citation coverage, invalid identifiers, and lexical claim checks.
+\item \textbf{Runtime:} retrieval-only latency and warm end-to-end API latency, with stage timings where available.
+\end{itemize}
+These categories are not interchangeable. In particular, answerability classification is not semantic correctness; a citation-presence check is not entailment; and a training loss is not a user-facing quality result.
+
+\section{Implementation Platform}
+The active service is implemented in Python with FastAPI request handling and a browser-based interface. Local model and index assets are loaded by the service; the repository also contains scripts for corpus construction, index building, model training, and evaluation. External scholarly discovery is a distinct optional path and requires network access. The exact package versions, deployment topology, and concurrent-load profile are not represented as a complete controlled benchmark in the current evidence package.

@@ -1,0 +1,314 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1440" viewBox="0 0 1920 1440" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif" fill="#182b3b">
+  <title id="title">SAWVIAL system architecture</title>
+  <desc id="description">Separate lanes show online query processing, offline knowledge construction, CLI-based scholarly research review, and model adaptation based on the implemented SAWVIAL repository.</desc>
+  <defs>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10z" fill="#3267a8"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10z" fill="#34785b"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10z" fill="#ae7027"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10z" fill="#7255a3"/>
+    </marker>
+    <symbol id="icon-person" viewBox="0 0 32 32">
+      <g fill="none" stroke="#263b4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="16" cy="9" r="5"/>
+      <path d="M5 28c1-7 5-11 11-11s10 4 11 11z"/>
+      </g>
+    </symbol>
+    <symbol id="icon-browser" viewBox="0 0 32 32">
+      <g fill="none" stroke="#263b4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="26" height="22" rx="2"/>
+      <path d="M3 11h26M8 8h.1M12 8h.1M16 8h.1"/>
+      </g>
+    </symbol>
+    <symbol id="icon-language" viewBox="0 0 32 32">
+      <g fill="none" stroke="#263b4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 8h15M11.5 5v3M7 12c2 5 6 8 11 10M17 12c-2 5-6 8-11 10M21 27l5-14 5 14M23 22h6"/>
+      </g>
+    </symbol>
+    <symbol id="icon-search" viewBox="0 0 32 32">
+      <g fill="none" stroke="#263b4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="13" cy="13" r="8"/>
+      <path d="m19 19 9 9"/>
+      </g>
+    </symbol>
+    <symbol id="icon-filter" viewBox="0 0 32 32">
+      <g fill="none" stroke="#263b4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 6h24L19 16v9l-6 3V16z"/>
+      </g>
+    </symbol>
+    <symbol id="icon-document" viewBox="0 0 32 32">
+      <g fill="none" stroke="#263b4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 3h12l7 7v19H7zM19 3v8h7M11 17h11M11 22h11"/>
+      </g>
+    </symbol>
+    <symbol id="icon-tag" viewBox="0 0 32 32">
+      <g fill="none" stroke="#263b4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 6h14l10 10-12 12L4 16zM11 11h.1"/>
+      </g>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 32 32">
+      <g fill="none" stroke="#263b4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 3 27 7v8c0 7-5 12-11 15C10 27 5 22 5 15V7zM10 16l4 4 8-9"/>
+      </g>
+    </symbol>
+    <symbol id="icon-database" viewBox="0 0 32 32">
+      <g fill="none" stroke="#263b4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="16" cy="7" rx="11" ry="4"/>
+      <path d="M5 7v18c0 2 5 4 11 4s11-2 11-4V7M5 16c0 2 5 4 11 4s11-2 11-4"/>
+      </g>
+    </symbol>
+    <symbol id="icon-network" viewBox="0 0 32 32">
+      <g fill="none" stroke="#263b4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="7" cy="16" r="3"/>
+      <circle cx="24" cy="7" r="3"/>
+      <circle cx="24" cy="25" r="3"/>
+      <path d="m10 15 11-7M10 17l11 7"/>
+      </g>
+    </symbol>
+    <symbol id="icon-chip" viewBox="0 0 32 32">
+      <g fill="none" stroke="#263b4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="7" y="7" width="18" height="18" rx="2"/>
+      <path d="M11 2v5M16 2v5M21 2v5M11 25v5M16 25v5M21 25v5M2 11h5M2 16h5M2 21h5M25 11h5M25 16h5M25 21h5"/>
+      <path d="M12 16h8M16 12v8"/>
+      </g>
+    </symbol>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #182b3b; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 19px; fill: #526170; }
+      .lane-title { font-size: 30px; font-weight: 700; }
+      .box-title { font-size: 18px; font-weight: 700; }
+      .body { font-size: 16px; fill: #3e4e5e; }
+      .small { font-size: 15px; fill: #526170; }
+      .decision { font-size: 22px; font-weight: 700; text-anchor: middle; }
+      .panel { fill: #fff; stroke-width: 2; }
+      .box { fill: #fff; stroke-width: 2; rx: 6; }
+      .online { stroke: #3267a8; }
+      .knowledge { stroke: #34785b; }
+      .review { stroke: #ae7027; }
+      .model { stroke: #7255a3; }
+      .flow-blue { fill: none; stroke: #3267a8; stroke-width: 2.5; marker-end: url(#arrow-blue); }
+      .flow-green { fill: none; stroke: #34785b; stroke-width: 2.5; marker-end: url(#arrow-green); }
+      .flow-amber { fill: none; stroke: #ae7027; stroke-width: 2.5; marker-end: url(#arrow-amber); }
+      .flow-purple { fill: none; stroke: #7255a3; stroke-width: 2.5; marker-end: url(#arrow-purple); }
+      .dashed { stroke-dasharray: 8 6; }
+      .icon-online { fill: none; stroke: #3267a8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .icon-knowledge { fill: none; stroke: #34785b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .icon-review { fill: none; stroke: #ae7027; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .icon-model { fill: none; stroke: #7255a3; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect width="1920" height="1440" fill="#fff"/>
+  <text x="60" y="65" class="title" font-size="34" font-weight="700">SAWVIAL System Architecture</text>
+  <text x="60" y="98" class="subtitle" font-size="19" fill="#526170">Implemented data flows: query processing, knowledge construction, research review, and model lifecycle</text>
+  <g transform="translate(1110 43)">
+    <rect x="0" y="0" width="18" height="18" rx="3" fill="#eaf1fa" stroke="#3267a8"/>
+    <text x="27" y="15" class="small">Online query</text>
+    <rect x="175" y="0" width="18" height="18" rx="3" fill="#eaf4ef" stroke="#34785b"/>
+    <text x="202" y="15" class="small">Knowledge build</text>
+    <rect x="385" y="0" width="18" height="18" rx="3" fill="#fbf3e8" stroke="#ae7027"/>
+    <text x="412" y="15" class="small">Review</text>
+    <rect x="520" y="0" width="18" height="18" rx="3" fill="#f2eef8" stroke="#7255a3"/>
+    <text x="547" y="15" class="small">Model lifecycle</text>
+  </g>
+
+  <rect class="panel online" x="40" y="130" width="1840" height="430" rx="10" fill="#f8fbff"/>
+  <text x="65" y="170" class="lane-title" fill="#3267a8">1. Online query processing</text>
+
+  <rect class="box online" x="60" y="215" width="175" height="120"/>
+  <use href="#icon-person" x="74" y="229" width="30" height="30" class="icon-online"/>
+  <text x="112" y="248" class="box-title">Farmer query</text>
+  <text x="75" y="286" class="body">Typed or spoken</text>
+  <text x="75" y="310" class="small">Crop or soil/water</text>
+
+  <rect class="box online" x="260" y="215" width="200" height="120"/>
+  <use href="#icon-browser" x="275" y="229" width="30" height="30" class="icon-online"/>
+  <text x="314" y="248" class="box-title">Browser / API</text>
+  <text x="275" y="286" class="body">Browser speech-to-text</text>
+  <text x="275" y="310" class="small">FastAPI request + history</text>
+
+  <rect class="box online" x="485" y="215" width="210" height="120"/>
+  <use href="#icon-language" x="500" y="229" width="30" height="30" class="icon-online"/>
+  <text x="539" y="248" class="box-title">Language handling</text>
+  <text x="500" y="286" class="body">Detect input language</text>
+  <text x="500" y="310" class="small">NLLB translation in / out</text>
+
+  <rect class="box online" x="720" y="215" width="220" height="120"/>
+  <use href="#icon-search" x="735" y="229" width="30" height="30" class="icon-online"/>
+  <text x="774" y="248" class="box-title">Understand query</text>
+  <text x="735" y="286" class="body">Normalize query</text>
+  <text x="735" y="310" class="small">Crop and question intent</text>
+
+  <rect class="box online" x="965" y="215" width="230" height="120"/>
+  <use href="#icon-database" x="980" y="229" width="30" height="30" class="icon-online"/>
+  <text x="1019" y="248" class="box-title">Local retrieval</text>
+  <text x="980" y="286" class="body">TF--IDF + optional FAISS</text>
+  <text x="980" y="310" class="small">Typed-graph candidates</text>
+
+  <rect class="box online" x="1220" y="215" width="230" height="120"/>
+  <use href="#icon-filter" x="1235" y="229" width="30" height="30" class="icon-online"/>
+  <text x="1274" y="248" class="box-title">Evidence filters</text>
+  <text x="1235" y="286" class="body">Crop and question aspect</text>
+  <text x="1235" y="310" class="small">Relevance and sufficiency</text>
+
+  <path class="flow-blue" d="M235 275H252"/>
+  <path class="flow-blue" d="M460 275H477"/>
+  <path class="flow-blue" d="M695 275H712"/>
+  <path class="flow-blue" d="M940 275H957"/>
+  <path class="flow-blue" d="M1195 275H1212"/>
+  <path class="flow-blue" d="M1450 275H1480"/>
+
+  <path d="M1570 215 1660 275 1570 335 1480 275Z" fill="#fff" stroke="#3267a8" stroke-width="2"/>
+  <text x="1570" y="270" class="decision">Enough local</text>
+  <text x="1570" y="291" class="decision">evidence?</text>
+  <text x="1615" y="374" class="small">Yes (auto / never)</text>
+  <text x="1325" y="374" class="small">No (auto) / always default</text>
+
+  <rect class="box online" x="650" y="415" width="250" height="120"/>
+  <use href="#icon-chip" x="665" y="429" width="30" height="30" class="icon-online"/>
+  <text x="704" y="448" class="box-title">Generate answer</text>
+  <text x="665" y="486" class="body">Qwen2.5-1.5B-Instruct</text>
+  <text x="665" y="510" class="small">with LoRA; selected evidence</text>
+
+  <rect class="box online" x="930" y="415" width="280" height="120"/>
+  <use href="#icon-check" x="945" y="429" width="30" height="30" class="icon-online"/>
+  <text x="984" y="448" class="box-title">Answer verification</text>
+  <text x="945" y="486" class="body">Check claim support and IDs</text>
+  <text x="945" y="510" class="small">Controlled retry / fallback</text>
+
+  <rect class="box online" x="1240" y="415" width="620" height="120"/>
+  <use href="#icon-browser" x="1255" y="429" width="30" height="30" class="icon-online"/>
+  <text x="1294" y="448" class="box-title">Return answer to the user</text>
+  <text x="1255" y="486" class="body">Translated text, sources, and status</text>
+  <text x="1255" y="510" class="small">On-demand local MMS-TTS; browser speech fallback</text>
+
+  <path class="flow-blue" d="M1570 335V385H775V407"/>
+  <path class="flow-blue" d="M900 475H922"/>
+  <path class="flow-blue" d="M1210 475H1232"/>
+  <path class="flow-blue" d="M1570 335V355H270V407"/>
+
+  <rect class="box review" x="60" y="415" width="420" height="120" fill="#fffaf2"/>
+  <use href="#icon-search" x="75" y="429" width="30" height="30" class="icon-review"/>
+  <text x="114" y="448" class="box-title">Scholarly fallback</text>
+  <text x="75" y="486" class="body">OpenAlex, Crossref + official sitemaps</text>
+  <text x="75" y="510" class="small">Always by default; auto when local evidence is weak</text>
+  <text x="75" y="528" class="small">Current answer may combine web + local passages</text>
+  <path class="flow-amber" d="M480 475H642"/>
+
+  <rect class="panel knowledge" x="40" y="585" width="1840" height="260" rx="10" fill="#f9fcfa"/>
+  <text x="65" y="625" class="lane-title" fill="#34785b">2. Offline knowledge construction</text>
+
+  <g>
+    <rect class="box knowledge" x="60" y="675" width="190" height="125"/>
+    <use href="#icon-document" x="140" y="687" width="30" height="30" class="icon-knowledge"/>
+    <text x="155" y="741" text-anchor="middle" class="box-title">Collect PDFs</text>
+    <text x="155" y="770" text-anchor="middle" class="small">Research papers</text>
+
+    <rect class="box knowledge" x="270" y="675" width="190" height="125"/>
+    <use href="#icon-document" x="350" y="687" width="30" height="30" class="icon-knowledge"/>
+    <text x="365" y="741" text-anchor="middle" class="box-title">Extract and parse</text>
+    <text x="365" y="770" text-anchor="middle" class="small">PDF text; optional OCR</text>
+
+    <rect class="box knowledge" x="480" y="675" width="190" height="125"/>
+    <use href="#icon-tag" x="560" y="687" width="30" height="30" class="icon-knowledge"/>
+    <text x="575" y="741" text-anchor="middle" class="box-title">Extract metadata</text>
+    <text x="575" y="770" text-anchor="middle" class="small">Source fields and identifiers</text>
+
+    <rect class="box knowledge" x="690" y="675" width="210" height="125"/>
+    <use href="#icon-filter" x="780" y="687" width="30" height="30" class="icon-knowledge"/>
+    <text x="795" y="741" text-anchor="middle" class="box-title">Preprocess and chunk</text>
+    <text x="795" y="770" text-anchor="middle" class="small">Clean, structure, segment text</text>
+
+    <rect class="box knowledge" x="920" y="675" width="210" height="125"/>
+    <use href="#icon-network" x="1010" y="687" width="30" height="30" class="icon-knowledge"/>
+    <text x="1025" y="741" text-anchor="middle" class="box-title">Build knowledge units</text>
+    <text x="1025" y="765" text-anchor="middle" class="small">Evidence, context, QA</text>
+    <text x="1025" y="787" text-anchor="middle" class="small">Source provenance attached</text>
+
+    <rect class="box knowledge" x="1150" y="675" width="210" height="125"/>
+    <use href="#icon-check" x="1240" y="687" width="30" height="30" class="icon-knowledge"/>
+    <text x="1255" y="741" text-anchor="middle" class="box-title">Validate and label</text>
+    <text x="1255" y="770" text-anchor="middle" class="small">Review / eligibility state</text>
+
+    <rect class="box knowledge" x="1380" y="675" width="210" height="125"/>
+    <use href="#icon-database" x="1470" y="687" width="30" height="30" class="icon-knowledge"/>
+    <text x="1485" y="741" text-anchor="middle" class="box-title">Canonical dataset</text>
+    <text x="1485" y="770" text-anchor="middle" class="small">Traceable JSONL records</text>
+
+    <rect class="box knowledge" x="1610" y="675" width="250" height="125"/>
+    <use href="#icon-network" x="1720" y="687" width="30" height="30" class="icon-knowledge"/>
+    <text x="1735" y="741" text-anchor="middle" class="box-title">Build search indexes</text>
+    <text x="1735" y="765" text-anchor="middle" class="small">TF--IDF + typed graph</text>
+    <text x="1735" y="787" text-anchor="middle" class="small">Dense FAISS optional</text>
+  </g>
+  <path class="flow-green" d="M250 738H262"/>
+  <path class="flow-green" d="M460 738H472"/>
+  <path class="flow-green" d="M670 738H682"/>
+  <path class="flow-green" d="M900 738H912"/>
+  <path class="flow-green" d="M1130 738H1142"/>
+  <path class="flow-green" d="M1360 738H1372"/>
+  <path class="flow-green" d="M1590 738H1602"/>
+
+  <path class="flow-green" d="M1735 675V645H1870V195H1080V207"/>
+  <text x="1570" y="187" class="small">Index loaded at FastAPI startup / restart</text>
+
+  <rect class="panel review" x="40" y="870" width="1840" height="210" rx="10" fill="#fffdf9"/>
+  <text x="65" y="910" class="lane-title" fill="#ae7027">3. Research review and verified publication</text>
+
+  <rect class="box review" x="90" y="935" width="330" height="100" fill="#fffaf2"/>
+  <use href="#icon-database" x="110" y="955" width="32" height="32" class="icon-review"/>
+  <text x="155" y="975" class="box-title">Research Store</text>
+  <text x="110" y="1013" class="small">New records: pending_review</text>
+
+  <rect class="box review" x="500" y="935" width="300" height="100" fill="#fffaf2"/>
+  <use href="#icon-check" x="520" y="955" width="32" height="32" class="icon-review"/>
+  <text x="565" y="975" class="box-title">CLI human review</text>
+  <text x="520" y="1013" class="small">Named reviewer: verify or reject</text>
+
+  <rect class="box review" x="880" y="935" width="390" height="100" fill="#fffaf2"/>
+  <use href="#icon-database" x="900" y="955" width="32" height="32" class="icon-review"/>
+  <text x="945" y="975" class="box-title">Verified publication</text>
+  <text x="900" y="1013" class="small">Merge approved units; rebuild index</text>
+
+  <path class="flow-amber" d="M420 985H492"/>
+  <path class="flow-amber" d="M800 985H872"/>
+  <path class="flow-amber" d="M1270 935V820H1375V690H1380"/>
+  <text x="950" y="830" class="small">Verified records only</text>
+  <path class="flow-amber dashed" d="M80 535H25V985H82"/>
+
+  <rect class="panel model" x="40" y="1105" width="1840" height="270" rx="10" fill="#fbf9fd"/>
+  <text x="65" y="1145" class="lane-title" fill="#7255a3">4. Separate model adaptation lifecycle</text>
+
+  <rect class="box model" x="230" y="1200" width="320" height="120" fill="#fff"/>
+  <use href="#icon-document" x="250" y="1220" width="34" height="34" class="icon-model"/>
+  <text x="300" y="1242" class="box-title">Construct SFT data</text>
+  <text x="250" y="1280" class="body">Evidence-context examples</text>
+  <text x="250" y="1303" class="small">Document-level train/validation split</text>
+
+  <rect class="box model" x="650" y="1200" width="300" height="120" fill="#fff"/>
+  <use href="#icon-chip" x="670" y="1220" width="34" height="34" class="icon-model"/>
+  <text x="720" y="1242" class="box-title">LoRA fine-tuning</text>
+  <text x="670" y="1280" class="body">Qwen2.5-1.5B-Instruct</text>
+  <text x="670" y="1303" class="small">Adapter only; base weights frozen</text>
+
+  <rect class="box model" x="1050" y="1200" width="360" height="120" fill="#fff"/>
+  <use href="#icon-chip" x="1070" y="1220" width="34" height="34" class="icon-model"/>
+  <text x="1120" y="1242" class="box-title">Load runtime model</text>
+  <text x="1070" y="1280" class="body">Base model + LoRA adapter</text>
+  <text x="1070" y="1303" class="small">Loaded by the FastAPI service</text>
+
+  <path class="flow-purple" d="M550 1260H642"/>
+  <path class="flow-purple" d="M950 1260H1042"/>
+  <path class="flow-purple" d="M1420 800V1068H390V1192"/>
+  <text x="770" y="1058" class="small">Canonical dataset supplies SFT examples</text>
+  <path class="flow-purple dashed" d="M1410 1260H1890V545H775V535"/>
+
+  <text x="65" y="1408" class="small">New sources may inform the current request; canonical publication requires named human verification, and the API loads rebuilt indexes on restart.</text>
+</svg>

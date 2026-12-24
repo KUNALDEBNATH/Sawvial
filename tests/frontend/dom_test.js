@@ -236,5 +236,23 @@ const questionsSent = (calls) => calls.filter((c) => /\/api\/ask/.test(c.url)).m
     assert.ok(/pH/.test(w.document.querySelector(".differing").textContent) && /5\.5–6\.8/.test(w.document.querySelector(".differing").textContent));
   });
 
+  await test("cited sources remain visible for evidence-limited context answers", async () => {
+    const res = {
+      answer: 'TNAU lists "Well drained loamy soils." [SWR_000001]',
+      grounded: false,
+      text_language: "en",
+      grounding: { status: "evidence_limited_context", notes: ["soil_type_context_only"] },
+      sources: [{
+        id: "SWR_000001", cited: true, title: "Chilli soil guidance",
+        url: "https://agritech.tnau.ac.in/horticulture/chilli.html",
+        origin: "web", source_type: "official_guidance",
+      }],
+    };
+    const w = makeWindow({ fetchImpl: (u) => (isAsk(u) ? okStream(res) : okJson({ speech_local: [] })) });
+    await sleep(40); await askOnce(w, "How do I grow chilli in sandy soil?");
+    assert.ok([...w.document.querySelectorAll(".sources a")].some(
+      (a) => a.href === "https://agritech.tnau.ac.in/horticulture/chilli.html"));
+  });
+
   console.log(`\n${passed} frontend DOM tests passed`);
 })().catch((e) => { console.error("FAIL:", e.message); process.exit(1); });

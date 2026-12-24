@@ -1,0 +1,185 @@
+\begin{thebibliography}{}
+
+\bibitem[\protect\citeauthoryear{Akshay and Ramesh}{Akshay and
+  Ramesh}{2020}]{akshay2020}
+Akshay, S. and Ramesh, T.~K. (2020).
+\newblock ``Efficient machine learning algorithm for smart irrigation.''\ {\em
+  Proceedings of the 2020 International Conference on Communication and Signal
+  Processing}.  867--870.
+\newblock doi: \url{https://doi.org/10.1109/ICCSP48568.2020.9182215}.
+
+\bibitem[\protect\citeauthoryear{Cook, Satiz{\'a}bal, and Curnow}{Cook
+  et~al.}{2021}]{cook2021}
+Cook, B.~R., Satiz{\'a}bal, P., and Curnow, J. (2021).
+\newblock ``Humanising agricultural extension: A review.''\ {\em World
+  Development}, 140, 105337.
+\newblock doi: \url{https://doi.org/10.1016/j.worlddev.2020.105337}.
+
+\bibitem[\protect\citeauthoryear{Cormack, Clarke, and B{\"u}ttcher}{Cormack
+  et~al.}{2009}]{rrf2009}
+Cormack, G.~V., Clarke, C. L.~A., and B{\"u}ttcher, S. (2009).
+\newblock ``Reciprocal rank fusion outperforms condorcet and individual rank
+  learning methods.''\ {\em Proceedings of the 32nd International ACM SIGIR
+  Conference on Research and Development in Information Retrieval}.  758--759.
+\newblock doi: \url{https://doi.org/10.1145/1571941.1572114}.
+
+\bibitem[\protect\citeauthoryear{Edge et~al.}{Edge et~al.}{2024}]{edge2024}
+Edge, D. et~al. (2024).
+\newblock ``From local to global: A graph {RAG} approach to query-focused
+  summarization.''\ {\em Report No. arXiv:2404.16130}, arXiv.
+\newblock Available at \url{https://arxiv.org/abs/2404.16130}.
+
+\bibitem[\protect\citeauthoryear{Es, James, Espinosa-Anke, and Schockaert}{Es
+  et~al.}{2024}]{es2024}
+Es, S., James, J., Espinosa-Anke, L., and Schockaert, S. (2024).
+\newblock ``{RAGAS}: Automated evaluation of retrieval augmented generation.''\
+  {\em Proceedings of the 18th Conference of the European Chapter of the
+  Association for Computational Linguistics: System Demonstrations}.  150--158.
+
+\bibitem[\protect\citeauthoryear{{Food and Agriculture Organization of the
+  United Nations}}{{Food and Agriculture Organization of the United
+  Nations}}{2021}]{fao_swl}
+{Food and Agriculture Organization of the United Nations} (2021).
+\newblock {\em The State of the World's Land and Water Resources for Food and
+  Agriculture: Systems at Breaking Point}.
+\newblock Food and Agriculture Organization of the United Nations, Rome, Italy.
+
+\bibitem[\protect\citeauthoryear{Hao, Wang, Zhu, and Guo}{Hao
+  et~al.}{2023}]{hao2023}
+Hao, X., Wang, L., Zhu, H., and Guo, X. (2023).
+\newblock ``Joint agricultural intent detection and slot filling based on
+  enhanced heterogeneous attention mechanism.''\ {\em Computers and Electronics
+  in Agriculture}, 207, 107756.
+\newblock doi: \url{https://doi.org/10.1016/j.compag.2023.107756}.
+
+\bibitem[\protect\citeauthoryear{Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang,
+  and Chen}{Hu et~al.}{2022}]{hu2022}
+Hu, E.~J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., and
+  Chen, W. (2022).
+\newblock ``{LoRA}: Low-rank adaptation of large language models.''\ {\em
+  Proceedings of the International Conference on Learning Representations}.
+\newblock arXiv:2106.09685, \url{https://arxiv.org/abs/2106.09685}.
+
+\bibitem[\protect\citeauthoryear{Huang, Yu, Ma, Zhong, et~al.}{Huang
+  et~al.}{2025}]{huang2025}
+Huang, L., Yu, W., Ma, W., Zhong, W., et~al. (2025).
+\newblock ``A survey on hallucination in large language models: Principles,
+  taxonomy, challenges, and open questions.''\ {\em ACM Transactions on
+  Information Systems}, 43(2), 1--55.
+\newblock doi: \url{https://doi.org/10.1145/3703155}.
+
+\bibitem[\protect\citeauthoryear{Jain, Kumar, Bhansali, Liao, Truong, and
+  Patel}{Jain et~al.}{2018}]{farmchat2018}
+Jain, M., Kumar, P., Bhansali, I., Liao, Q.~V., Truong, K., and Patel, S.
+  (2018).
+\newblock ``{FarmChat}.''\ {\em Proceedings of the ACM on Interactive, Mobile,
+  Wearable and Ubiquitous Technologies}, 2(4), 1--22.
+\newblock doi: \url{https://doi.org/10.1145/3287048}.
+
+\bibitem[\protect\citeauthoryear{Johnson, Douze, and J{\'e}gou}{Johnson
+  et~al.}{2021}]{faiss2021}
+Johnson, J., Douze, M., and J{\'e}gou, H. (2021).
+\newblock ``Billion-scale similarity search with {GPU}s.''\ {\em IEEE
+  Transactions on Big Data}, 7(3), 535--547.
+\newblock doi: \url{https://doi.org/10.1109/TBDATA.2019.2921572}.
+
+\bibitem[\protect\citeauthoryear{Kandamali, Porter, Porter, McLemore, and
+  Rains}{Kandamali et~al.}{2025}]{cottonbot2025}
+Kandamali, D.~F., Porter, W.~M., Porter, E., McLemore, A., and Rains, G.~C.
+  (2025).
+\newblock ``{CottonBot}: An {AI}-driven cotton farming assistant and irrigation
+  advisor using {LLM}-{RAG} and agentic {AI} tools.''\ {\em Smart Agricultural
+  Technology}, 12, 101640.
+\newblock doi: \url{https://doi.org/10.1016/j.atech.2025.101640}.
+
+\bibitem[\protect\citeauthoryear{Karpukhin, Oguz, Min, Lewis, Wu, Edunov, Chen,
+  and Yih}{Karpukhin et~al.}{2020}]{karpukhin2020}
+Karpukhin, V., Oguz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., and
+  Yih, W.-t. (2020).
+\newblock ``Dense passage retrieval for open-domain question answering.''\ {\em
+  Proceedings of the 2020 Conference on Empirical Methods in Natural Language
+  Processing}.  6769--6781.
+\newblock doi: \url{https://doi.org/10.18653/v1/2020.emnlp-main.550}.
+
+\bibitem[\protect\citeauthoryear{Koopman, Mourad, Li, van~der Vegt, Zhuang,
+  Gibson, Dang, Lawrence, and Zuccon}{Koopman et~al.}{2024}]{koopman2024}
+Koopman, B., Mourad, A., Li, H., van~der Vegt, A., Zhuang, S., Gibson, S.,
+  Dang, Y., Lawrence, D., and Zuccon, G. (2024).
+\newblock ``{AgAsk}: An agent to help answer farmer's questions from scientific
+  documents.''\ {\em International Journal on Digital Libraries}, 25(4),
+  569--584.
+\newblock doi: \url{https://doi.org/10.1007/s00799-023-00369-y}.
+
+\bibitem[\protect\citeauthoryear{Kpodo, Kordjamshidi, and Nejadhashemi}{Kpodo
+  et~al.}{2024}]{kpodo2024}
+Kpodo, J., Kordjamshidi, P., and Nejadhashemi, A.~P. (2024).
+\newblock ``{AgXQA}: A benchmark for advanced agricultural extension question
+  answering.''\ {\em Computers and Electronics in Agriculture}, 225, 109349.
+\newblock doi: \url{https://doi.org/10.1016/j.compag.2024.109349}.
+
+\bibitem[\protect\citeauthoryear{Lewis, Perez, Piktus, Petroni, Karpukhin,
+  Goyal, K{\"u}ttler, Lewis, Yih, Rockt{\"a}schel, Riedel, and Kiela}{Lewis
+  et~al.}{2020}]{lewis2020}
+Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N.,
+  K{\"u}ttler, H., Lewis, M., Yih, W.-t., Rockt{\"a}schel, T., Riedel, S., and
+  Kiela, D. (2020).
+\newblock ``Retrieval-augmented generation for knowledge-intensive {NLP}
+  tasks.''\ {\em Advances in Neural Information Processing Systems}, Vol.~33.
+  9459--9474.
+\newblock arXiv:2005.11401, \url{https://arxiv.org/abs/2005.11401}.
+
+\bibitem[\protect\citeauthoryear{{No Language Left Behind Team}}{{No Language
+  Left Behind Team}}{2022}]{nllb2022}
+{No Language Left Behind Team} (2022).
+\newblock ``No language left behind: Scaling human-centered machine
+  translation.''\ {\em Report No. arXiv:2207.04672}, arXiv.
+\newblock Available at \url{https://arxiv.org/abs/2207.04672}.
+
+\bibitem[\protect\citeauthoryear{Reimers and Gurevych}{Reimers and
+  Gurevych}{2019}]{sbert2019}
+Reimers, N. and Gurevych, I. (2019).
+\newblock ``{Sentence-BERT}: Sentence embeddings using siamese
+  {BERT}-networks.''\ {\em Proceedings of the 2019 Conference on Empirical
+  Methods in Natural Language Processing and the 9th International Joint
+  Conference on Natural Language Processing}.  3980--3990.
+\newblock doi: \url{https://doi.org/10.18653/v1/D19-1410}.
+
+\bibitem[\protect\citeauthoryear{Salton and Buckley}{Salton and
+  Buckley}{1988}]{salton1988}
+Salton, G. and Buckley, C. (1988).
+\newblock ``Term-weighting approaches in automatic text retrieval.''\ {\em
+  Information Processing and Management}, 24(5), 513--523.
+\newblock doi: \url{https://doi.org/10.1016/0306-4573(88)90021-0}.
+
+\bibitem[\protect\citeauthoryear{Singh et~al.}{Singh
+  et~al.}{2024}]{farmerchat2024}
+Singh, N. et~al. (2024).
+\newblock ``{Farmer.Chat}: Scaling {AI}-powered agricultural services for
+  smallholder farmers.''\ {\em Report No. arXiv:2409.08916}, arXiv.
+\newblock Available at \url{https://arxiv.org/abs/2409.08916}.
+
+\bibitem[\protect\citeauthoryear{Swetha, Yogitha, Sai~Hitha, Syamanthika,
+  Poorna, and Anuraj}{Swetha et~al.}{2021}]{swetha2021}
+Swetha, T.~M., Yogitha, T., Sai~Hitha, M.~K., Syamanthika, P., Poorna, S.~S.,
+  and Anuraj, K. (2021).
+\newblock ``{IoT} based water management system for crops using conventional
+  machine learning techniques.''\ {\em Proceedings of the 2021 12th
+  International Conference on Computing Communication and Networking
+  Technologies}.  1--4.
+\newblock doi: \url{https://doi.org/10.1109/ICCCNT51525.2021.9579651}.
+
+\bibitem[\protect\citeauthoryear{Tzachor, Devare, Richards, Pypers, Ghosh, Koo,
+  Johal, and King}{Tzachor et~al.}{2023}]{tzachor2023}
+Tzachor, A., Devare, M., Richards, C., Pypers, P., Ghosh, A., Koo, J., Johal,
+  S., and King, B. (2023).
+\newblock ``Large language models and agricultural extension services.''\ {\em
+  Nature Food}, 4(11), 941--948.
+\newblock doi: \url{https://doi.org/10.1038/s43016-023-00867-x}.
+
+\bibitem[\protect\citeauthoryear{Yang et~al.}{Yang et~al.}{2024}]{qwen2024}
+Yang, A. et~al. (2024).
+\newblock ``{Qwen2.5} technical report.''\ {\em Report No. arXiv:2412.15115},
+  arXiv.
+\newblock Available at \url{https://arxiv.org/abs/2412.15115}.
+
+\end{thebibliography}

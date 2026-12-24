@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 import api
 from sawvial import settings
 from sawvial.index.retriever import load_index_bundle
+from sawvial.language import detect_input_language
 from sawvial.research import live as L
 from sawvial.research import search as S
 from sawvial.research.store import ResearchStore
@@ -17,6 +18,19 @@ from tests.netfixture import web  # noqa: F401
 
 EN_Q = "Which type of soil is good for growing tomatoes?"
 TA_Q = "தக்காளி வளர்க்க எந்த மண் நல்லது?"
+
+
+@pytest.mark.parametrize(("language", "text"), [
+    ("en", "My crop is turning yellow."),
+    ("hi", "मेरी फसल पीली हो रही है।"),
+    ("bn", "আমার ফসল হলুদ হচ্ছে।"),
+    ("ta", "என் பயிர் மஞ்சளாகிறது."),
+    ("te", "నా పంట పసుపు రంగులోకి మారుతోంది."),
+    ("kn", "ನನ್ನ ಬೆಳೆ ಹಳದಿಯಾಗುತ್ತಿದೆ."),
+    ("mr", "माझे पीक पिवळे होत आहे."),
+])
+def test_native_script_language_detection_for_all_supported_languages(language, text):
+    assert detect_input_language(text, hint="auto", selected=language) == language
 
 # Fixture pages written for these tests (NOT copies of any real website).
 TNAU_PAGE = ("<html><head><title>Tomato - soil and climate</title><meta name='og:site_name' content='Agri Portal'></head><body>"
@@ -57,7 +71,7 @@ class FakeTranslator:
         return text
 
 
-def fake_llm(tok, model, q, passages, mx, history=None, cancel_event=None):
+def fake_llm(tok, model, q, passages, mx, history=None, cancel_event=None, feedback=None):
     fake_llm.seen = {"q": q, "ids": [p["id"] for p in passages]}
     p = passages[0]
     return f"{p['text'].split('. ')[0].strip().rstrip('.')} [{p['id']}]."
@@ -95,6 +109,39 @@ def ask(env, q, **kw):
     r = env.client.post("/api/ask", json={"question": q, **kw})
     assert r.status_code == 200, r.text
     return r.json()
+
+
+def test_tomato_leaf_curl_question_rejects_unlinked_pest_treatment_ranking(app_env):
+    question = (
+        "If my tomato leaves curl and I find tiny insects underneath, "
+        "how can I identify the pest and manage it safely?"
+    )
+    passage = {
+        "id": "SWM_018493",
+        "document_id": "tomato-ipdm",
+        "title": "Integrated pest management in tomato",
+        "page": 7,
+        "origin": "local",
+        "score": 0.2,
+        "text": (
+            "T1 > T3 > T6 > T2 > T4 > T5 was the order of performance "
+            "for sucking pests, leaf feeders, and borers."
+        ),
+    }
+    app_env.mp.setattr(api, "retrieve_passages", lambda *_args, **_kwargs: {
+        "passages": [passage], "crops": ["tomato"],
+        "crop_missing": False, "aspect_unmet": False,
+    })
+    generated = []
+    api.STATE["rag"].answer = lambda *_args, **_kwargs: generated.append(True) or passage["text"]
+
+    result = ask(app_env, question, answer_language="en", research="never")
+
+    assert not generated
+    assert not result["grounded"]
+    assert "T1 > T3" not in result["answer"]
+    assert "clear photo" in result["answer"]
+    assert "avoid pesticide use" in result["answer"]
 
 
 # ---------------------------------------------------------------- Test A: the exact tomato question (English in, Tamil out)
@@ -159,9 +206,396 @@ def test_C_research_fallback_with_english_answer_and_evidence_compared(app_env):
     assert "differing_values" in j["grounding"]["notes"] or j["grounding"]["evidence_level"] == "single_source"
 
 
-def test_C2_local_evidence_wins_and_no_research_when_sufficient(app_env):
-    j = ask(app_env, "mulching moisture conservation in rainfed farming", answer_language="en")
+def test_pH_diagnosis_returns_cited_ICAR_threshold_after_bad_model_citation(app_env):
+    question = (
+        "My soil test shows a pH of 5.2, and my crop is growing poorly. "
+        "How can I confirm whether soil acidity is the problem? check in ICAR"
+    )
+    url = "https://epubs.icar.org.in/index.php/IndFarm/article/view/114354"
+    evidence = (
+        "Problematic acid soils of India have pH below 5.5. At low pH, high aluminum "
+        "availability can severely restrict root growth and thus, uptake of nutrients and water."
+    )
+    passage = {
+        "id": "SWR_123700", "document_id": "web_icar", "title": "Soil acidity management in NEH region",
+        "authors": [], "year": 2021, "journal": "Indian Farming", "doi": None, "url": url,
+        "page": 1, "section": "abstract", "score": 0.2, "source_type": "official_guidance",
+        "trust_tier": "official", "origin": "web", "text": evidence, "answer_context": evidence,
+        "context": {"crop": []}, "retrieved_at": "2026-11-21T00:00:00+00:00",
+    }
+    research_report = {
+        "attempted": True, "status": "used", "providers": [],
+        "documents": [{
+            "url": url, "title": passage["title"], "status": "ok",
+            "tier": "official", "source_type": "official_guidance",
+        }],
+    }
+    app_env.mp.setattr(
+        L, "live_research",
+        lambda *_args, **_kwargs: {
+            "report": research_report, "passages": [passage], "crop_missing": False,
+        },
+    )
+    app_env.mp.setattr(
+        api.STATE["rag"], "answer",
+        lambda *_args, **_kwargs: "pH 5.2 proves acidity caused the poor growth [SWM_123700].",
+    )
+
+    result = ask(app_env, question, answer_language="en", research="always")
+
+    assert result["grounded"] and result["research"]["status"] == "used"
+    assert result["grounding"]["status"] == "evidence_limited_follow_up"
+    assert result["grounding"]["invalid_citations"] == []
+    assert "pH below 5.5" in result["answer"] and "root growth" in result["answer"]
+    assert "could not use any of them" not in result["answer"]
+    assert any(source["url"] == url and source["cited"] for source in result["sources"])
+
+
+def test_sandy_soil_question_surfaces_official_context_without_inventing_advice(app_env):
+    question = "How do I grow chilli properly in sandy soil?"
+    url = "https://agritech.tnau.ac.in/horticulture/horti_vegetables_chilli_season_seed.html"
+    passage = {
+        "id": "SWR_123701",
+        "document_id": "web_chilli",
+        "title": "Horticulture :: Vegetables :: Chilli",
+        "url": url,
+        "authors": [],
+        "year": None,
+        "journal": None,
+        "doi": None,
+        "page": 1,
+        "section": "Soil",
+        "score": 0.2,
+        "source_type": "official_guidance",
+        "trust_tier": "official",
+        "origin": "web",
+        "text": (
+            "Chilli seeds should be sown in a nursery. Well drained loamy soils "
+            "rich in organic matter with pH range 6.5-7.5."
+        ),
+    }
+    report = {
+        "attempted": True,
+        "status": "context_only",
+        "soil_type_context_only": True,
+        "documents": [{
+            "url": url,
+            "title": passage["title"],
+            "status": "ok",
+            "tier": "official",
+            "source_type": "official_guidance",
+        }],
+    }
+    app_env.mp.setattr(L, "live_research", lambda *_args, **_kwargs: {
+        "report": report, "passages": [], "context_passages": [passage],
+    })
+
+    result = ask(app_env, question, answer_language="en", research="always")
+
+    assert result["grounding"]["status"] == "evidence_limited_context"
+    assert not result["grounded"]
+    assert "Well drained loamy soils" in result["answer"]
+    assert "does not establish" in result["answer"]
+    assert "[SWR_123701]" in result["answer"]
+    assert any(source["url"] == url and source["cited"] for source in result["sources"])
+
+
+def test_unknown_field_details_still_gives_safe_initial_checks(app_env):
+    history = [
+        {"role": "user", "content": (
+            "Water stays in my field for a day or two after irrigation, and the lower leaves "
+            "are turning yellow. What should I check first?"
+        )},
+        {"role": "assistant", "content": (
+            "Which crop and region is affected, and what soil type is in the field?"
+        )},
+    ]
+
+    result = ask(app_env, "anything", answer_language="en", history=history)
+
+    assert "Without known crop, region, and soil details" in result["answer"]
+    assert "ponding" in result["answer"]
+    assert result["grounding"]["reason"] == "field_details_unknown"
+    assert result["grounding"]["missing_context"] == ["crop", "region", "soil_type"]
+
+
+def test_crop_reply_after_soil_clarification_keeps_question_context(app_env):
+    seen = {}
+    question = (
+        "My soil test shows a pH of 5.2, and my crop is growing poorly. "
+        "Could soil acidity be contributing, and what should I check next?"
+    )
+    prior = [
+        {"role": "user", "content": question},
+        {"role": "assistant", "content": (
+            "Problematic acid soils have pH below 5.5 [SWR_007700]. "
+            "Which crop and region is this? Crop sensitivity affects how to interpret the result."
+        )},
+    ]
+    evidence = (
+        "Problematic acid soils of India have pH below 5.5. At low pH, high aluminum "
+        "availability can severely restrict root growth and thus, uptake of nutrients and water."
+    )
+    passage = {
+        "id": "SWM_123700", "document_id": "acid-soil-paper", "title": "Soil acidity management",
+        "authors": [], "year": 2024, "journal": "Agricultural Research", "doi": "10.1234/soil.acid",
+        "url": None, "page": 1, "section": "abstract", "score": 1.0,
+        "source_type": "research_paper", "origin": "local", "text": evidence,
+        "answer_context": evidence,
+    }
+
+    def retrieve(_bundle, retrieval_question, _top_k, _embedder=None, selected_crop=None):
+        seen["retrieval_question"] = retrieval_question
+        seen["selected_crop"] = selected_crop
+        return {
+            "passages": [passage], "crops": ["potato"], "crop_missing": False,
+            "aspect_unmet": False,
+        }
+
+    def invalid_answer(_tok, _model, answer_question, _passages, _max_tokens, history=None, **_kwargs):
+        seen["answer_question"] = answer_question
+        seen["history"] = history
+        return "Potato row ratio controls acidity [SWM_999999]."
+
+    app_env.mp.setattr(api, "retrieve_passages", retrieve)
+    api.STATE["rag"] = types.SimpleNamespace(answer=invalid_answer)
+
+    result = ask(
+        app_env, "potato", answer_language="en", history=prior, research="never",
+    )
+
+    assert "5.2" in seen["retrieval_question"] and "potato" in seen["retrieval_question"]
+    assert seen["answer_question"] == "potato" and seen["history"] == prior
+    assert result["query_understanding"]["crops"] == ["potato"]
+    assert "pH below 5.5" in result["answer"] and "root growth" in result["answer"]
+    assert "Which region is your field in?" in result["answer"]
+    assert result["grounded"] and result["grounding"]["invalid_citations"] == []
+
+    region_history = [
+        *prior,
+        {"role": "user", "content": "potato"},
+        {"role": "assistant", "content": result["answer"]},
+    ]
+    region_result = ask(
+        app_env, "Meghalaya", answer_language="en", history=region_history, research="never",
+    )
+
+    assert "5.2" in seen["retrieval_question"]
+    assert "potato" in seen["retrieval_question"] and "Meghalaya" in seen["retrieval_question"]
+    assert "Which region is your field in?" not in region_result["answer"]
+    assert region_result["grounded"] and region_result["grounding"]["invalid_citations"] == []
+
+
+def test_crop_and_region_clarification_reply_keeps_full_question_context(app_env):
+    seen = {}
+    question = (
+        "My soil test shows a pH of 5.2, and my crop is growing poorly. "
+        "Could soil acidity be contributing, and what should I check next?"
+    )
+    prior = [
+        {"role": "user", "content": question},
+        {"role": "assistant", "content": (
+            "Problematic acid soils have pH below 5.5 [SWR_007700]. "
+            "Which crop and region is this?"
+        )},
+    ]
+    evidence = (
+        "Problematic acid soils of India have pH below 5.5. At low pH, high aluminum "
+        "availability can severely restrict root growth and thus, uptake of nutrients and water."
+    )
+    passage = {
+        "id": "SWM_123704", "document_id": "acid-soil-paper", "title": "Soil acidity management",
+        "authors": [], "year": 2024, "journal": "Agricultural Research", "doi": "10.1234/soil.acid",
+        "url": None, "page": 1, "section": "abstract", "score": 1.0,
+        "source_type": "research_paper", "origin": "local", "text": evidence,
+        "answer_context": evidence,
+    }
+
+    def retrieve(_bundle, retrieval_question, _top_k, _embedder=None, selected_crop=None):
+        seen["retrieval_question"] = retrieval_question
+        return {
+            "passages": [passage], "crops": ["potato"], "crop_missing": False,
+            "aspect_unmet": False,
+        }
+
+    app_env.mp.setattr(api, "retrieve_passages", retrieve)
+    api.STATE["rag"] = types.SimpleNamespace(
+        answer=lambda *_args, **_kwargs: "Potato row ratio controls acidity [SWM_999999]."
+    )
+
+    result = ask(
+        app_env, "Potato in Tamil Nadu", answer_language="en",
+        history=prior, research="never",
+    )
+
+    assert "5.2" in seen["retrieval_question"]
+    assert "Potato in Tamil Nadu" in seen["retrieval_question"]
+    assert result["query_understanding"]["crops"] == ["potato"]
+    assert "pH below 5.5" in result["answer"] and "root growth" in result["answer"]
+    assert result["grounded"] and result["grounding"]["invalid_citations"] == []
+
+
+def test_missing_regional_evidence_is_reported_without_generic_local_claims(app_env):
+    history = [
+        {"role": "user", "content": (
+            "My soil test shows a pH of 5.2, and my crop is growing poorly. "
+            "Could soil acidity be contributing, and what should I check next?"
+        )},
+        {"role": "assistant", "content": "Which crop and region is this?"},
+    ]
+    app_env.mp.setattr(api, "retrieve_passages", lambda *_args, **_kwargs: {
+        "passages": [], "crops": ["potato"], "crop_missing": False, "aspect_unmet": True,
+    })
+    app_env.mp.setattr(L, "live_research", lambda *_args, **_kwargs: {
+        "report": {"status": "no_relevant_passages", "attempted": True, "documents_read": 1},
+        "passages": [],
+    })
+
+    result = ask(
+        app_env, "Potato in Tamil Nadu", history=history,
+        answer_language="en", research="always",
+    )
+
+    assert not result["grounded"]
+    assert "Potato in Tamil Nadu" in result["answer"]
+    assert "won't infer a local recommendation" in result["answer"]
+
+
+def test_potato_cultivation_after_region_clarification_uses_cited_local_evidence(app_env):
+    history = [
+        {"role": "user", "content": (
+            "My soil test shows a pH of 5.2, and my crop is growing poorly. "
+            "Could soil acidity be contributing, and what should I check next?"
+        )},
+        {"role": "assistant", "content": "Which crop and region is this?"},
+        {"role": "user", "content": "Potato in Tamil Nadu"},
+        {"role": "assistant", "content": (
+            "I couldn't find reliable guidance specific to Potato in Tamil Nadu."
+        )},
+    ]
+    passages = [
+        {
+            "id": "SWM_002970", "document_id": "seed-potato-review",
+            "title": "Elements Affecting Seed Potato Quality In India- A Review",
+            "page": 5, "doi": "10.23910/1.2023.4952a", "origin": "local", "score": 1.0,
+            "text": (
+                "The number of generative tubers decreased with increasing planting depth. "
+                "Planting potato in shallow depth results with declined marketable yield. "
+                "Rapid sprout emergence is restricted by less soil moisture content."
+            ),
+        },
+        {
+            "id": "SWM_002943", "document_id": "seed-potato-review",
+            "title": "Elements Affecting Seed Potato Quality In India- A Review",
+            "page": 2, "doi": "10.23910/1.2023.4952a", "origin": "local", "score": 1.0,
+            "text": (
+                "Potato grows well at pH 5.5.to 8.5 in sandy loam, sandy and clay loam soils "
+                "but the best soil is with pH 6.0 to 7.0. Planting potatoes with medium depth."
+            ),
+        },
+        {
+            "id": "SWM_003060", "document_id": "potato-cultivation-study",
+            "title": "Potato management in Eastern India",
+            "page": 2, "origin": "local", "score": 1.0,
+            "text": (
+                "Potato is grown as a rainfed crop in hilly areas and in plains and low-lying "
+                "areas following the conventional furrow irrigation method. The first irrigation "
+                "should be given 8-10 days after planting for quick and uniform emergence. "
+                "Potato crop should not face moisture stress at stolon formation and tuberization."
+            ),
+        },
+        {
+            "id": "SWM_003059", "document_id": "potato-cultivation-study",
+            "title": "Potato management in Eastern India",
+            "page": 2, "origin": "local", "score": 1.0,
+            "text": (
+                "Weeding and earthing up of crop is done at 20-25 days after planting when "
+                "potato plants are of about 8-10 cm height."
+            ),
+        },
+    ]
+    seen = {}
+
+    def retrieve(_bundle, question, _top_k, _embedder=None, selected_crop=None):
+        seen.setdefault("retrieval_questions", []).append(question)
+        if "earthing up" in question:
+            found = passages
+        else:
+            found = passages[:2]
+        return {
+            "passages": found, "crops": ["potato"],
+            "crop_missing": False, "aspect_unmet": False,
+        }
+
+    def empty_answer(_tok, _model, question, _passages, _max_tokens, **_kwargs):
+        seen["answer_question"] = question
+        return ""
+
+    app_env.mp.setattr(api, "retrieve_passages", retrieve)
+    app_env.mp.setattr(L, "live_research", lambda *_args, **_kwargs: {
+        "report": {"status": "no_usable_documents", "attempted": True, "documents_read": 0},
+        "passages": [],
+    })
+    api.STATE["rag"] = types.SimpleNamespace(answer=empty_answer)
+
+    result = ask(
+        app_env, "how to grow potato", history=history,
+        answer_language="en", research="always",
+    )
+
+    assert "Tamil Nadu" in seen["retrieval_questions"][0]
+    assert "soil acidity" not in seen["retrieval_questions"][0]
+    assert "earthing up" in seen["retrieval_questions"][1]
+    assert "Region: Tamil Nadu" in seen["answer_question"]
+    assert result["query_understanding"]["intent"] == "cultivation"
+    assert result["query_understanding"]["conditions"]["region"] == "Tamil Nadu"
+    assert result["grounded"]
+    assert "Planting depth affects potato sprout emergence and yield" in result["answer"]
+    assert "20-25 days after planting" in result["answer"]
+    assert result["grounding"]["invalid_citations"] == []
+    assert "regional_evidence_unverified" in result["grounding"]["notes"]
+    assert all(source["cited"] for source in result["sources"])
+    assert "SWM_015820" not in {
+        passage_id for source in result["sources"] for passage_id in source.get("ids", [])
+    }
+
+
+def test_auto_research_mode_skips_online_search_when_local_evidence_is_sufficient(app_env):
+    j = ask(app_env, "mulching moisture conservation in rainfed farming", answer_language="en", research="auto")
     assert [k for k, _ in app_env.log] == ["local"] and j["research"]["status"] == "not_needed" and j["evidence_origin"] == "local"
+
+
+def test_default_mode_searches_online_after_local_retrieval(app_env):
+    j = ask(app_env, "mulching moisture conservation in rainfed farming", answer_language="en")
+
+    assert [k for k, _ in app_env.log] == ["local", "discover"]
+    assert j["grounded"] and j["evidence_origin"] == "local"
+
+
+def test_default_mode_passes_local_and_online_evidence_to_the_llm(app_env):
+    online = {
+        "id": "SWR_123461", "document_id": "online-mulch", "title": "Official mulch guidance",
+        "authors": [], "year": 2024, "journal": None, "doi": None,
+        "url": "https://agritech.tnau.ac.in/mulch.html", "page": 1, "section": "mulching",
+        "score": 1.0, "source_type": "official_guidance", "trust_tier": "official",
+        "origin": "web", "text": "Mulch helps conserve soil moisture in rainfed farms.",
+    }
+    report = {
+        "attempted": True, "status": "used", "providers": [], "documents": [{
+            "url": online["url"], "title": online["title"], "status": "ok",
+            "tier": "official", "source_type": "official_guidance",
+        }],
+    }
+    app_env.mp.setattr(
+        L, "live_research",
+        lambda *_args, **_kwargs: {"report": report, "passages": [online], "crop_missing": False},
+    )
+
+    result = ask(app_env, "mulching moisture conservation in rainfed farming", answer_language="en")
+
+    assert "SWM_000005" in fake_llm.seen["ids"]
+    assert "SWR_123461" in fake_llm.seen["ids"]
+    assert result["grounded"] and result["research"]["status"] == "used"
 
 
 def test_C3_research_always_and_never_flags(app_env):
@@ -225,13 +659,19 @@ def test_D5_cancelled_request_is_translated_consistently(app_env):
 
 # ---------------------------------------------------------------- Test E: citations
 def test_E_unsupported_claims_and_fake_citations_never_marked_grounded(app_env):
-    def liar(tok, model, q, passages, mx, history=None, cancel_event=None):
+    calls = []
+
+    def liar(tok, model, q, passages, mx, history=None, cancel_event=None, feedback=None):
+        calls.append(feedback)
         p = passages[0]
+        if feedback:
+            return f"{p['text'].split('. ')[0].rstrip('.')} [{p['id']}]."
         return (f"{p['text'].split('. ')[0].rstrip('.')} [{p['id']}]. Tomato yield doubles with miracle soil [{p['id']}]. "
                 "Always use unlimited pesticide [SWR_999999].")
     api.STATE["rag"] = types.SimpleNamespace(answer=liar)
     j = ask(app_env, EN_Q, answer_language="en")
-    assert j["grounding"]["status"] == "partially_supported" and j["grounding"]["invalid_citations"] == ["SWR_999999"]
+    assert j["grounding"]["status"] == "supported" and not j["grounding"]["invalid_citations"]
+    assert len(calls) == 2 and "did not fully pass verification" in calls[1]
     assert "miracle" not in j["answer"] and "pesticide" not in j["answer"]
     urls = {s["url"] for s in j["sources"]}
     assert urls <= {"http://agritech.tnau.ac.in/tomato-soil.html", "http://epubs.icar.org.in/soil-requirement.html"}   # only real fetches
@@ -244,6 +684,155 @@ def test_E2_useful_excerpt_is_returned_instead_of_a_generic_refusal(app_env):
     j = ask(app_env, "tomato", answer_language="en")
     assert j["grounded"] and j["grounding"]["status"] in ("extractive_fallback", "excerpt_only")
     assert "tomato" in j["answer"].lower() and "could not find" not in j["answer"].lower()
+
+
+def test_selected_crop_from_picker_scopes_retrieval_and_llm_question(app_env):
+    seen = {}
+    passage = {
+        "id": "SWM_123456", "document_id": "tomato-study", "title": "Tomato soil study",
+        "authors": [], "year": 2024, "journal": None, "doi": "10.1234/test-tomato-soil", "url": None,
+        "page": 2, "section": "results", "score": 1.0, "source_type": "research_paper",
+        "origin": "local", "text": "Sandy clay loam soil was described as suitable for tomato cultivation.",
+    }
+
+    def retrieve(_bundle, question, _top_k, _embedder=None, selected_crop=None):
+        seen.update(retrieval_query=question, selected_crop=selected_crop)
+        passage["answer_context"] = "In this field study, sandy clay loam soil was described as suitable for cultivation."
+        return {"passages": [passage], "crops": [selected_crop], "crop_missing": False}
+
+    def answer(_tok, _model, question, _passages, _max_tokens, **_kwargs):
+        seen["answer_question"] = question
+        return "Sandy clay loam was suitable for tomato [SWM_123456]."
+
+    app_env.mp.setattr(api, "retrieve_passages", retrieve)
+    api.STATE["rag"] = types.SimpleNamespace(answer=answer)
+    result = ask(app_env, "Which soil is good for tomatoes?", crop="Tomato", research="never")
+
+    assert seen["selected_crop"] == "tomato"
+    assert "tomato" in seen["retrieval_query"].lower()
+    assert "Selected crop: tomato" in seen["answer_question"]
+    assert result["grounded"] and "sandy clay loam" in result["answer"].lower()
+
+
+def test_selected_crop_refuses_another_crop_before_retrieval_or_online_search(app_env):
+    api.STATE["rag"] = types.SimpleNamespace(
+        answer=lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("LLM must not run")))
+
+    result = ask(app_env, "How often should I water onions?", crop="tomato", research="always")
+
+    assert not app_env.log
+    assert not result["grounded"]
+    assert result["grounding"]["reason"] == "selected_crop_mismatch"
+    assert "Tomato" in result["answer"] and "Onion" in result["answer"]
+
+
+def test_common_farmer_transcription_typos_are_fixed_before_retrieval_and_generation(app_env):
+    seen = {}
+    passage = {
+        "id": "SWM_123459", "document_id": "tomato-spacing", "title": "Tomato spacing study",
+        "authors": [], "year": 2024, "journal": None, "doi": "10.1234/test-tomato-spacing", "url": None,
+        "page": 1, "section": "results", "score": 1.0, "source_type": "research_paper",
+        "origin": "local", "text": "Tomato seedlings were spaced 50 cm apart.",
+    }
+
+    def retrieve(_bundle, question, _top_k, _embedder=None, selected_crop=None):
+        seen["retrieval_question"] = question
+        return {"passages": [passage], "crops": ["tomato"], "crop_missing": False}
+
+    def answer(_tok, _model, question, _passages, _max_tokens, **_kwargs):
+        seen["answer_question"] = question
+        return "Tomato seedlings were spaced 50 cm apart [SWM_123459]."
+
+    app_env.mp.setattr(api, "retrieve_passages", retrieve)
+    api.STATE["rag"] = types.SimpleNamespace(answer=answer)
+    result = ask(app_env, "how far apart should I planned my tomato seedings", research="never")
+
+    normalized = "how far apart should I plant my tomato seedlings"
+    assert seen["retrieval_question"].startswith(normalized)
+    assert "plant spacing" in seen["retrieval_question"]
+    assert seen["answer_question"] == normalized
+    assert result["grounded"] and "50 cm apart" in result["answer"]
+
+
+def test_elliptical_month_followup_uses_the_previous_crop_question(app_env):
+    seen = {}
+    passage = {
+        "id": "SWM_123460", "document_id": "tomato-timing", "title": "Tomato timing study",
+        "authors": [], "year": 2024, "journal": None, "doi": "10.1234/test-tomato-timing", "url": None,
+        "page": 1, "section": "results", "score": 1.0, "source_type": "research_paper",
+        "origin": "local",
+        "text": "A study transplanted seedlings 160 days after sowing.",
+        "answer_context": "A study transplanted seedlings 160 days after sowing.",
+    }
+
+    def retrieve(_bundle, question, _top_k, _embedder=None, selected_crop=None):
+        seen["retrieval_question"] = question
+        seen["selected_crop"] = selected_crop
+        return {"passages": [passage], "crops": ["tomato"], "crop_missing": False}
+
+    def answer(_tok, _model, question, _passages, _max_tokens, history=None, **_kwargs):
+        seen["answer_question"] = question
+        seen["history"] = history
+        return "A study transplanted seedlings 160 days after sowing [SWM_123460]."
+
+    app_env.mp.setattr(api, "retrieve_passages", retrieve)
+    api.STATE["rag"] = types.SimpleNamespace(answer=answer)
+    prior = [
+        {"role": "user", "content": "When should I plant tomatoes?"},
+        {"role": "assistant", "content": "A study transplanted seedlings 160 days after sowing."},
+    ]
+
+    result = ask(app_env, "In which month?", history=prior, crop="tomato", research="never")
+
+    assert api.is_follow_up("In which month?")
+    assert not api.is_follow_up("Which month should I plant tomatoes?")
+    assert seen["retrieval_question"].startswith("When should I plant tomatoes? In which month?")
+    assert "planting season" in seen["retrieval_question"]
+    assert "growing practices" not in seen["retrieval_question"]
+    assert seen["selected_crop"] == "tomato"
+    assert seen["answer_question"] == "In which month?\nSelected crop: tomato"
+    assert seen["history"] == prior
+    assert result["grounded"]
+
+
+def test_selected_crop_scopes_generic_soil_classification(app_env):
+    seen = {}
+
+    def retrieve(_bundle, question, _top_k, _embedder=None, selected_crop=None):
+        seen.update(retrieval_query=question, selected_crop=selected_crop)
+        return {"passages": [], "crops": ["tomato"], "crop_missing": False}
+
+    api.STATE["rag"] = types.SimpleNamespace(
+        answer=lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("LLM must not run without tomato evidence")))
+    app_env.mp.setattr(api, "retrieve_passages", retrieve)
+    result = ask(app_env, "What are the types of soil?", crop="tomato", research="never")
+
+    assert seen["selected_crop"] == "tomato"
+    assert "tomato" in seen["retrieval_query"].lower()
+    assert not result["grounded"] and result["grounding"]["reason"] == "no_relevant_evidence"
+
+
+def test_focused_evidence_precedes_irrelevant_matching_excerpt(app_env):
+    passage = {
+        "id": "SWM_123458", "document_id": "tomato-study", "title": "Tomato soil study",
+        "authors": [], "year": 2024, "journal": None, "doi": "10.1234/test-tomato-focused", "url": None,
+        "page": 2, "section": "results", "score": 1.0, "source_type": "research_paper",
+        "origin": "local",
+        "text": ("Sandy clay loam soil was suitable for tomato cultivation. However, repeated fertilizer "
+                 "use reduced soil fertility and nutrient availability."),
+        "answer_context": "In this field study, sandy clay loam soil was described as suitable for cultivation.",
+    }
+    app_env.mp.setattr(api, "retrieve_passages", lambda *_args, **_kwargs: {
+        "passages": [passage], "crops": ["tomato"], "crop_missing": False,
+    })
+    api.STATE["rag"] = types.SimpleNamespace(answer=lambda *_args, **_kwargs: "Unrelated unsupported answer.")
+
+    result = ask(app_env, "Which soil is good for growing tomatoes?", research="never")
+
+    assert result["grounding"]["status"] == "extractive_fallback"
+    assert "sandy clay loam" in result["answer"].lower()
+    assert "fertilizer" not in result["answer"].lower()
+    assert result["sources"][0]["id"] == "SWM_123458"
 
 
 # ---------------------------------------------------------------- stages are streamed to the UI
@@ -291,7 +880,7 @@ def test_local_tomato_irrigation_evidence_does_not_block_research_for_a_soil_que
     assert all(i.startswith("SWR_") for i in fake_llm.seen["ids"])           # the irrigation record was not used for a soil answer
     # ... while a question the local evidence DOES cover is answered locally, without going online
     app_env.log.clear()
-    j2 = ask(app_env, "How much water does tomato need?", answer_language="en")
+    j2 = ask(app_env, "How much water does tomato need?", answer_language="en", research="auto")
     assert [k for k, _ in app_env.log] == ["local"] and j2["evidence_origin"] == "local" and j2["research"]["status"] == "not_needed"
 
 

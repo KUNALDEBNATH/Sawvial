@@ -50,6 +50,29 @@ def test_table_extraction_failure_is_reported(pdfs, monkeypatch):
     assert e.table_errors and e.status == "partial" and any("table extraction failed" in w for w in e.warnings)
 
 
+def test_page_text_extraction_failure_is_reported(pdfs, monkeypatch):
+    out = pdfs["dir"] / "two_pages.pdf"
+    doc = pymupdf.open(str(pdfs["text"]))
+    page = doc.new_page()
+    page.insert_textbox((72, 72, 520, 200),
+                        "A second page with enough ordinary text to be extracted successfully. "
+                        "The page provides a meaningful amount of text for the extraction report.")
+    doc.save(str(out))
+    doc.close()
+
+    real_get_text = pymupdf.Page.get_text
+
+    def fail_dict_extraction(self, *args, **kwargs):
+        if self.number == 0 and args and args[0] == "dict":
+            raise RuntimeError("text extraction boom")
+        return real_get_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(pymupdf.Page, "get_text", fail_dict_extraction)
+    e = load_pdf(out).extraction
+    assert e.text_errors == [{"page": 1, "error": "RuntimeError: text extraction boom"}]
+    assert e.status == "partial" and any("text extraction failed" in w for w in e.warnings)
+
+
 def test_encrypted_pdf_gives_clear_error(pdfs):
     out = pdfs["dir"] / "enc.pdf"
     d = pymupdf.open(str(pdfs["text"])); d.save(str(out), encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="secret", owner_pw="o")
@@ -72,6 +95,7 @@ def test_page_limit_is_reported(pdfs):
 
 
 def test_add_pdf_end_to_end_with_index_and_duplicate_and_scanned(pdfs, tmp_path):
+    import json
     from sawvial.config import BuildConfig, ChunkingConfig, EmbeddingConfig, ExtractionConfig, Taxonomy
     from sawvial.index.passages import retrieve_passages
     from sawvial.index.retriever import load_index_bundle
@@ -80,9 +104,18 @@ def test_add_pdf_end_to_end_with_index_and_duplicate_and_scanned(pdfs, tmp_path)
     cfg = BuildConfig(taxonomy=Taxonomy(root / "taxonomy.json"), chunking=ChunkingConfig(), extraction=ExtractionConfig(),
                       embedding=EmbeddingConfig(offline=True), input_dir="", output_dir=str(tmp_path / "ds"), index_dir=str(tmp_path / "ix"))
     (tmp_path / "ds").mkdir()
+    (tmp_path / "ds" / "taxonomy.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "ds" / "build_metadata.json").write_text(
+        json.dumps({"build_timestamp": "stale", "taxonomy_version": "stale", "extraction_config": {}}),
+        encoding="utf-8",
+    )
     res = run_add_pdfs(cfg, [pdfs["text"], pdfs["scanned"]])
     assert res["documents_added"] == 1 and res["units_added"] >= 1
     assert {f["status"] for f in res["files"]} == {"ok", "no_text"}          # scanned PDF reported, not added
+    assert (tmp_path / "ds" / "taxonomy.json").read_bytes() == (root / "taxonomy.json").read_bytes()
+    metadata = json.loads((tmp_path / "ds" / "build_metadata.json").read_text(encoding="utf-8"))
+    assert metadata["taxonomy_version"] == cfg.taxonomy.version
+    assert metadata["build_timestamp"] != "stale"
     run_embed_and_index(cfg)
     r = retrieve_passages(load_index_bundle(cfg.index_dir, cfg.output_dir), "Is drip irrigation recommended for groundnut?", 3)
     assert r["passages"] and r["passages"][0]["page"] == 1 and "groundnut" in r["passages"][0]["text"].lower()

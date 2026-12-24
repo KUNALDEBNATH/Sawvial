@@ -9,8 +9,8 @@ extraction:
     gracefully on PyMuPDF versions without it)
   - basic PDF metadata (title/author/creation date) as a starting point
     for the metadata_extractor module
-  - an ExtractionReport per document: pages without text (scanned PDFs), table
-    failures, OCR usage and warnings - so problems are reported, not hidden
+  - an ExtractionReport per document: pages without text (scanned PDFs), text/table
+    extraction failures, OCR usage and warnings - so problems are reported, not hidden
 
 This module does NOT clean or classify text — it only produces a
 faithful, structured representation of the PDF so that downstream
@@ -86,6 +86,7 @@ class ExtractionReport:
     pages_with_text: int = 0
     chars_total: int = 0
     low_text_pages: List[int] = field(default_factory=list)
+    text_errors: List[Dict[str, Any]] = field(default_factory=list)
     tables_found: int = 0
     tables_discarded: int = 0
     table_errors: List[Dict[str, Any]] = field(default_factory=list)
@@ -97,11 +98,11 @@ class ExtractionReport:
 
     @property
     def status(self) -> str:
-        """ok | partial (incomplete text and/or table failures) | no_text (likely scanned)."""
+        """ok | partial (incomplete text or extraction failures) | no_text (likely scanned)."""
         if self.pages_total == 0 or self.pages_with_text == 0 or self.chars_total < 50:
             return "no_text"
         if (len(self.low_text_pages) / self.pages_total >= PARTIAL_FRACTION
-                or self.table_errors or self.truncated_at_page):
+                or self.text_errors or self.table_errors or self.truncated_at_page):
             return "partial"
         return "ok"
 
@@ -112,7 +113,8 @@ class ExtractionReport:
     def to_dict(self) -> Dict[str, Any]:
         return {"status": self.status, "pages_total": self.pages_total,
                 "pages_with_text": self.pages_with_text, "chars_total": self.chars_total,
-                "low_text_pages": self.low_text_pages, "tables_found": self.tables_found,
+                "low_text_pages": self.low_text_pages, "text_errors": self.text_errors,
+                "tables_found": self.tables_found,
                 "tables_discarded": self.tables_discarded, "table_errors": self.table_errors,
                 "ocr_requested": self.ocr_requested, "ocr_pages": self.ocr_pages,
                 "ocr_error": self.ocr_error, "truncated_at_page": self.truncated_at_page,
@@ -154,6 +156,9 @@ def _extract_tables(page: "pymupdf.Page", page_number: int, report: ExtractionRe
     except Exception as exc:
         report.table_errors.append({"page": page_number, "error": f"find_tables: {exc}"})
         return tables
+    if finder is None:
+        report.table_errors.append({"page": page_number, "error": "find_tables returned no result"})
+        return tables
     for tbl in finder.tables:
         try:
             rows = [["" if c is None else str(c).strip() for c in row] for row in tbl.extract()]
@@ -170,10 +175,7 @@ def _extract_tables(page: "pymupdf.Page", page_number: int, report: ExtractionRe
 
 def _extract_blocks(page: "pymupdf.Page", page_number: int, textpage=None) -> List[TextBlock]:
     blocks: List[TextBlock] = []
-    try:
-        raw = page.get_text("dict", textpage=textpage) if textpage else page.get_text("dict")
-    except Exception:
-        raw = {"blocks": []}
+    raw = page.get_text("dict", textpage=textpage) if textpage else page.get_text("dict")
 
     for block in raw.get("blocks", []):
         if block.get("type", 0) != 0:
@@ -230,16 +232,26 @@ def load_pdf(pdf_path: Path, ocr: bool = False, ocr_language: str = "eng",
             report.truncated_at_page = max_pages
             report.warnings.append(f"document truncated to the first {max_pages} pages")
             break
-        blocks = _extract_blocks(page, page_number)
+        text_error = None
+        try:
+            blocks = _extract_blocks(page, page_number)
+        except Exception as exc:
+            text_error = {"page": page_number, "error": f"{exc.__class__.__name__}: {exc}"}
+            blocks = []
         if ocr and sum(len(b.text) for b in blocks) < MIN_CHARS_PER_PAGE and report.ocr_error is None:
             try:
                 ocr_blocks = _ocr_blocks(page, page_number, ocr_language)
                 if sum(len(b.text) for b in ocr_blocks) > sum(len(b.text) for b in blocks):
                     blocks = ocr_blocks
                     report.ocr_pages.append(page_number)
+                    text_error = None
             except Exception as exc:                       # Tesseract missing / language data missing
                 report.ocr_error = f"{exc.__class__.__name__}: {exc}"
                 report.warnings.append(f"OCR failed ({report.ocr_error}); see README 'OCR (optional)'")
+        if text_error:
+            report.text_errors.append(text_error)
+            report.warnings.append(
+                f"text extraction failed on page {page_number} ({text_error['error']})")
         tables = _extract_tables(page, page_number, report)
         pages.append(PageContent(page_number=page_number, blocks=blocks, tables=tables))
         chars = sum(len(b.text) for b in blocks)

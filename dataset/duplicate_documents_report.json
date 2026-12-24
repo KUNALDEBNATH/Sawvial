@@ -1,0 +1,114 @@
+{
+  "input_documents": 267,
+  "kept_documents": 267,
+  "exact_duplicates_removed": 0,
+  "exact_duplicates": [],
+  "metadata_candidates": [
+    {
+      "document_ids": [
+        "DOC_e11da62cefc52c05ff79637a6974044c69c901ac6ed005f0cb8b429849216e34",
+        "DOC_7a8421a2451d7c754b5f30be335965631ab83b3a947eebf3b2c0040dd963249f"
+      ],
+      "source_paths": [
+        "papers\\soil\\1-s2.0-S0016706126000716-main (1).pdf",
+        "papers\\soil\\1-s2.0-S0016706126000716-main.pdf"
+      ],
+      "reasons": [
+        "same_normalized_title",
+        "same_first_author"
+      ],
+      "decision": "review_only"
+    },
+    {
+      "document_ids": [
+        "DOC_8a98b9653478642961cb986fc765ee174c47585f09310d433828685ace537c62",
+        "DOC_7eef8be07f45585bfd82a271b5d2abf5bca7b4fe6088f15692bf5fdb679475f7"
+      ],
+      "source_paths": [
+        "papers\\soil\\1-s2.0-S0341816226000329-main (1).pdf",
+        "papers\\soil\\1-s2.0-S0341816226000329-main.pdf"
+      ],
+      "reasons": [
+        "same_normalized_title",
+        "same_first_author"
+      ],
+      "decision": "review_only"
+    },
+    {
+      "document_ids": [
+        "DOC_ad9fd588bedb76c1fd564854447a26348e8d48ef408114785152fc22ad8a061c",
+        "DOC_f1e5b01379a04be8e840dc70c6b97ff91ea88800b743342d72f885dd83dcc132"
+      ],
+      "source_paths": [
+        "papers\\soil\\1-s2.0-S2352009426000337-main (1).pdf",
+        "papers\\soil\\1-s2.0-S2352009426000337-main.pdf"
+      ],
+      "reasons": [
+        "same_normalized_title",
+        "same_first_author"
+      ],
+      "decision": "review_only"
+    },
+    {
+      "document_ids": [
+        "DOC_b3440ceccf9f4518cf7e8234a659517a75f26e73c504d74eb31d67df65551406",
+        "DOC_c21f10d9666f6a856727d4833339a814f79db0b4d2f749beb7c0d959735e5834"
+      ],
+      "source_paths": [
+        "papers\\soil\\1-s2.0-S2950289625000466-main (1).pdf",
+        "papers\\soil\\1-s2.0-S2950289625000466-main.pdf"
+      ],
+      "reasons": [
+        "same_normalized_title",
+        "same_first_author"
+      ],
+      "decision": "review_only"
+    },
+    {
+      "document_ids": [
+        "DOC_e463eea088d1c345d9b609b0c7c57b997d7966629295c55d59687567e5df55ab",
+        "DOC_1b6a9d7d76d1408f87606f732ac6c78216c337bd49acc27477d533b4ad72ee78"
+      ],
+      "source_paths": [
+        "papers\\soil\\1-s2.0-S2950289626000333-main (1).pdf",
+        "papers\\soil\\1-s2.0-S2950289626000333-main.pdf"
+      ],
+      "reasons": [
+        "same_normalized_title",
+        "same_first_author"
+      ],
+      "decision": "review_only"
+    },
+    {
+      "document_ids": [
+        "DOC_87447792ff60a3e5b886e109f0a255daef151b8f814dd0f5d3a0b502adf05328",
+        "DOC_110309fb2f3c9822ddab24d227cbb784fa72f91342fff99b06852c5faec0e9bb"
+      ],
+      "source_paths": [
+        "papers\\soil\\19+-+IJAgriSci+-+OCTOBER-2019.pdf",
+        "papers\\soil and water conservation\\AmreshChaudharyetal.pdf"
+      ],
+      "reasons": [
+        "same_normalized_title",
+        "same_year"
+      ],
+      "decision": "review_only"
+    },
+    {
+      "document_ids": [
+        "DOC_a9084d5d8f3767b1c2f198df67dc28e93337e77a9019a26dcb3fd2c3d3fea549",
+        "DOC_4bccf2ea4aaae3fe0df361bf72a7c89e0de7d85c9b61cb6589aa31cd536ce846"
+      ],
+      "source_paths": [
+        "papers\\water\\1-s2.0-S0378377410002969-main.pdf",
+        "papers\\water\\1-s2.0-S0378377410003689-main.pdf"
+      ],
+      "reasons": [
+        "similar_normalized_title",
+        "same_first_author"
+      ],
+      "decision": "review_only"
+    }
+  ],
+  "metadata_candidate_policy": "flagged for review; never automatically removed"
+}

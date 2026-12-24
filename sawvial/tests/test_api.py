@@ -40,7 +40,7 @@ def test_normal_question_is_grounded_with_real_sources(client):
 
 
 def test_fabricated_citation_and_unsupported_sentences_are_removed(client):
-    def bad(tok, model, q, passages, mx, history=None, cancel_event=None):
+    def bad(tok, model, q, passages, mx, history=None, cancel_event=None, feedback=None):
         p = passages[0]
         return (f"{p['text'].split('. ')[0].rstrip('.')} [{p['id']}]. Yields doubled everywhere [{p['id']}]. "
                 "Biochar fixes everything [ZZZ_000001].")

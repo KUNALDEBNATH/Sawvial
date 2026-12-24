@@ -20,9 +20,25 @@ from sawvial.eligibility import is_usable_evidence, looks_like_reference
 from sawvial.embeddings.embedder import _tokenize
 
 HARD = {"question_too_short", "empty_answer", "answer_too_short", "answer_is_title_or_metadata",
-        "answer_is_reference_list", "answer_unusable_evidence", "answer_off_topic"}
-SOFT = {"answer_starts_mid_sentence", "answer_truncated", "question_not_specific"}
-_GENERIC_Q = re.compile(r"^what does the source report about [\w\s-]+\?$", re.I)
+        "answer_is_reference_list", "answer_unusable_evidence", "answer_off_topic",
+        "answer_not_in_evidence", "question_not_grounded", "question_not_specific",
+        "answer_starts_mid_sentence", "answer_truncated", "answer_not_a_reported_result",
+        "question_uses_generic_crop_label"}
+SOFT = {"question_not_specific"}
+RESULT_ASSERTION_RE = re.compile(
+    r"\b(increased|decreased|reduced|improved|enhanced|declined|rose|fell|"
+    r"outperformed|higher|lower|significant(?:ly)?|recorded|observed|found|"
+    r"showed|indicated|demonstrated|revealed|achieved|maximum|minimum|"
+    r"highest|lowest|resulted)\b",
+    re.IGNORECASE,
+)
+_RESULT_QUESTION_RE = re.compile(r"\bwhat result did the study report\b", re.IGNORECASE)
+_GENERIC_CROP_LABELS = {"crop", "crops", "fruit", "fruits", "vegetable", "vegetables"}
+_GENERIC_Q = re.compile(
+    r"^(?:what does the source report about|what was found regarding|"
+    r"what did the source report about) [\w\s-]+\?$",
+    re.I,
+)
 _STOP = {"what", "does", "the", "source", "report", "about", "was", "were", "found", "regarding",
          "recommended", "effect", "observed", "related", "during", "under", "conditions", "condition"}
 
@@ -43,14 +59,31 @@ def qa_issues(ku: Dict[str, Any], qa: Dict[str, Any]) -> List[str]:
         out.append("answer_is_reference_list")
     elif qa.get("question_type") != "practice_recommendation" and not is_usable_evidence(a, title):
         out.append("answer_unusable_evidence")
+    evidence = (ku.get("knowledge") or {}).get("evidence") or ""
+    recommendation = (ku.get("knowledge") or {}).get("recommendation") or ""
+    if a not in evidence and a not in recommendation:
+        out.append("answer_not_in_evidence")
     q_terms = {t for t in _tokenize(q) if len(t) > 3 and t not in _STOP}
     if q_terms and not q_terms & set(_tokenize(a)):
         out.append("answer_off_topic")
+    if _RESULT_QUESTION_RE.search(q) and not RESULT_ASSERTION_RE.search(a):
+        out.append("answer_not_a_reported_result")
+    context = ku.get("context") or {}
+    if any(str(crop).casefold() in _GENERIC_CROP_LABELS
+           and re.search(rf"\bin\s+{re.escape(str(crop))}\b", q, re.IGNORECASE)
+           for crop in context.get("crop", [])):
+        out.append("question_uses_generic_crop_label")
+    anchor = str(qa.get("evidence_anchor") or "").strip()
+    if anchor:
+        if anchor.casefold() not in evidence.casefold() or anchor.casefold() not in q.casefold():
+            out.append("question_not_grounded")
+    elif q_terms and not q_terms & set(_tokenize(evidence)):
+        out.append("question_not_grounded")
     if a[0].islower() or a[0] in ",.;:)]":
         out.append("answer_starts_mid_sentence")
     if a[-1] not in ".!?)\"'%":
         out.append("answer_truncated")
-    if _GENERIC_Q.match(q):
+    if _GENERIC_Q.match(q) and len(q_terms) <= 1 and not anchor:
         out.append("question_not_specific")
     return out
 

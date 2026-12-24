@@ -22,7 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sawvial import settings
 from sawvial.eligibility import ANSWERABLE_STATUSES, is_answerable
-from sawvial.statistics.stats import compute_statistics
+from sawvial.stats.stats import compute_statistics
 from sawvial.validation.qa_checks import conflicting_questions, is_hard, qa_issues, sft_usable
 
 

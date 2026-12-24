@@ -209,7 +209,8 @@ _LAST_HIT: Dict[str, float] = {}
 _LOCK = threading.Lock()
 
 
-def robots_allowed(url: str, allow_private: bool = False) -> tuple[bool, str]:
+def robots_allowed(url: str, allow_private: bool = False,
+                   timeout_s: Optional[float] = None) -> tuple[bool, str]:
     if not settings.RESPECT_ROBOTS:
         return True, ""
     p = urlparse(url)
@@ -223,7 +224,7 @@ def robots_allowed(url: str, allow_private: bool = False) -> tuple[bool, str]:
         parser, why = None, ""
         try:
             res = safe_http.fetch(base + "/robots.txt", allowed_types={"text/plain", "text/html", "application/octet-stream"},
-                                  max_bytes=512 * 1024, timeout=10, allow_private=allow_private)
+                                  max_bytes=512 * 1024, timeout=timeout_s or 10, allow_private=allow_private)
             parser = RobotFileParser()
             parser.parse(res.content.decode("utf-8", errors="replace").splitlines())
         except safe_http.FetchError as exc:
@@ -288,7 +289,8 @@ def _latin_share(raw: RawDocument) -> float:
 
 def ingest_url(url: str, store: ResearchStore, pipe: Pipeline, hint: Optional[Candidate] = None,
                ocr: bool = False, allow_private: bool = False, min_trust: Optional[str] = None,
-               cancel_event=None) -> Dict[str, Any]:
+               cancel_event=None, fetch_timeout_s: Optional[float] = None,
+               deadline: Optional[float] = None) -> Dict[str, Any]:
     """Download ONE document and store its evidence as pending_review. Never raises for network problems;
     returns {status: ok|cached|duplicate|failed, reason, source_url, ...}.
 
@@ -305,6 +307,15 @@ def ingest_url(url: str, store: ResearchStore, pipe: Pipeline, hint: Optional[Ca
     def cancelled() -> bool:
         return cancel_event is not None and cancel_event.is_set()
 
+    def request_timeout() -> Optional[float]:
+        if deadline is None:
+            return fetch_timeout_s
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return 0.0
+        configured = fetch_timeout_s or settings.FETCH_TIMEOUT_S
+        return min(configured, remaining / 3)
+
     if cancelled():
         return {**out, "reason": "cancelled"}
 
@@ -319,16 +330,22 @@ def ingest_url(url: str, store: ResearchStore, pipe: Pipeline, hint: Optional[Ca
 
     host = (urlparse(url).hostname or "").lower()
     if not allow_private:
-        ok, why = robots_allowed(url)
+        timeout_s = request_timeout()
+        if timeout_s is not None and timeout_s <= 0:
+            return {**out, "reason": "research time budget exhausted"}
+        ok, why = robots_allowed(url, timeout_s=timeout_s)
         if not ok:
             return {**out, "reason": why}
         throttle(host)
     if cancelled():
         return {**out, "reason": "cancelled"}
+    timeout_s = request_timeout()
+    if timeout_s is not None and timeout_s <= 0:
+        return {**out, "reason": "research time budget exhausted"}
     try:
         res = safe_http.fetch(url, allowed_types=ALLOWED_DOC_TYPES, allow_private=allow_private,
                               allowed_domains=settings.RESEARCH_ALLOWED_DOMAINS or None,
-                              accept="application/pdf,text/html;q=0.9")
+                              accept="application/pdf,text/html;q=0.9", timeout=timeout_s)
     except (safe_http.UnsafeURL, safe_http.FetchError) as exc:
         return {**out, "reason": f"{exc.__class__.__name__}: {exc}"}
 

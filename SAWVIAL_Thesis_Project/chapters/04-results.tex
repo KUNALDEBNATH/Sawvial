@@ -1,0 +1,130 @@
+\chapter{Results and Discussion}
+\label{chap:results}
+
+\section{Evaluation Snapshot}
+The results in this chapter are taken from the repository's current evaluation artifacts and evidence summary. They describe a particular dataset, index, model configuration, and test run. The corpus contains 262 source documents, 17,730 knowledge units, and 4,340 retained QA pairs. The active index contains 5,926 machine-validated records; none are marked human-verified. All retrieval gold labels and API answerability labels used below are automatic and require expert review before they can support scientific or deployment claims.
+
+\section{Retrieval-Only Evaluation}
+The retrieval-only evaluation uses 300 held-out cases, a 5\% document holdout comprising 18 documents, and seed 42. The held-out gold identifiers are automatically assigned. Table~\ref{tab:retrieval-results} reports selected ranking and runtime measures.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Retrieval-only results on 300 automatically labelled held-out cases.}
+\label{tab:retrieval-results}
+\begin{tabular}{lr}
+\toprule
+Measure & Result\\
+\midrule
+Recall@1 & 0.0733\\
+Recall@5 & 0.2267\\
+Recall@10 & 0.2867\\
+MRR & 0.1385\\
+NDCG@5 & 0.1543\\
+Document-hit@5 & 0.4133\\
+Document-hit@10 & 0.4500\\
+Empty-result rate & 0.0333\\
+Mean retrieval latency & 126.7 ms\\
+Median retrieval latency & 84.1 ms\\
+P95 retrieval latency & 255.3 ms\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Recall@5 of 0.2267 means that an automatically assigned gold unit was found in the first five results for about 22.7\% of cases. Document-hit@5 is higher because it accepts a result from the correct source document even when the exact gold unit is not retrieved. The gap between source-level hit rate and exact-unit recall indicates that finding a relevant document is not the same as locating the exact passage needed for an answer. These results identify retrieval as an area for further improvement; they do not prove that the returned passages are scientifically relevant, because the automatic labels have not been adjudicated by domain experts.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{results_retrieval.png}
+\caption{Held-out retrieval measures for the combined retriever. The values are automatic-label metrics, not agronomic answer-quality scores.}
+\label{fig:retrieval-results}
+\end{figure}
+
+\section{API Answerability Metrics}
+The API evaluation contains 36 automatically labelled requests: 31 expected answerable and five expected unanswerable. The confusion counts were 31 true positives, five true negatives, zero false positives, and zero false negatives. The resulting accuracy, precision, recall, and F1 are each 1.000 on this small cohort, as summarized in Table~\ref{tab:answerability}. These are \emph{API answerability metrics}: they measure whether the API's grounded/not-grounded field agrees with the expected binary answerability label. They do not measure semantic answer correctness or the safety of any recommendation.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{API answerability classification agreement against automatic expected labels (n=36).}
+\label{tab:answerability}
+\begin{tabular}{lr}
+\toprule
+Measure & Result\\
+\midrule
+Accuracy & 1.000\\
+Precision & 1.000\\
+Recall & 1.000\\
+F1-score & 1.000\\
+True positives / true negatives & 31 / 5\\
+False positives / false negatives & 0 / 0\\
+API errors & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{results_answerability.png}
+\caption{API answerability classification metrics. The perfect scores represent agreement with a small set of automatic labels, not agronomic accuracy.}
+\label{fig:answerability-results}
+\end{figure}
+
+The evaluator records that all four curated unsupported cases and the single out-of-scope case were refused. This is a useful implementation check, but the sample is too small to estimate robust refusal behaviour. The measured answered rate was 0.8611 across the 36 requests.
+
+\section{Citation and Claim Checks}
+Mean citation coverage was 0.502, and the mean cited-source ratio among answered cases was 0.2978. The automated checker found zero invalid citation identifiers. It also classified 46 claim checks as lexically supported, 103 as having no citation, and one as having no content terms. The response-status tally was eight supported, 21 partially supported, two extractive fallbacks, four insufficient-evidence responses, and one not-applicable result.
+
+These counts must be interpreted narrowly. A citation identifier can exist while its source is irrelevant; lexical overlap does not establish entailment; and a statement without a citation is not automatically false. The figures indicate that citation and support coverage remain important quality-control targets and justify expert review of the responses before any real-world advisory use.
+
+\section{Latency}
+The warm API latency evaluation excludes the first request. Mean end-to-end latency was 11,037.4 ms, median latency was 9,554.4 ms, and P95 latency was 25,070.2 ms. The recorded mean stage times were 57.9 ms for retrieval, 5,289.1 ms for generation, and 4,855.9 ms for grounding. Figure~\ref{fig:latency-results} compares these stage means.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{results_latency.png}
+\caption{Mean API stage time over 36 requests. End-to-end latency also includes other request processing and is reported separately in the text.}
+\label{fig:latency-results}
+\end{figure}
+
+Generation and grounding account for most of the reported stage time. The evaluation contains no controlled concurrency test, peak-memory profile, or hardware-normalized comparison. The point-in-time service snapshot identifies an RTX 4060 Laptop GPU with 8,187 MB total VRAM; this should not be interpreted as a full deployment benchmark.
+
+\section{Training and Implementation Evidence}
+The adapter training log records two epochs and 440 steps. The last logged validation loss was 0.01262 at step 400, before the final recorded training step. Table~\ref{tab:training-record} summarizes these training facts. As a token-level optimization measure, validation loss does not establish response correctness; the repository does not include a paired base-model versus adapted-model quality test.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Recorded LoRA training configuration and run facts.}
+\label{tab:training-record}
+\begin{tabularx}{\textwidth}{p{0.38\textwidth} X}
+\toprule
+Item & Recorded value\\
+\midrule
+Base model & Qwen/Qwen2.5-1.5B-Instruct\\
+Adapter configuration & Rank 16; alpha 32; dropout 0.05\\
+Training / validation examples & 3,590 / 320\\
+Training / validation source documents & 237 / 18\\
+Global steps / epochs & 440 / 2\\
+Last recorded validation loss & 0.01262 at step 400\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion}
+The measurements provide four distinct observations. First, retrieval is fast in the tested setup but exact-unit recall is modest. Second, the API's answerability field matched all 36 expected labels, but that result is a small binary classification check rather than a quality benchmark. Third, citation and lexical support counts show that a large portion of audited claims did not carry a citation, supporting the need for stronger citation policies and human assessment. Fourth, generation and grounding dominate measured stage latency.
+
+The system's architecture addresses several failure modes structurally: crop-aware filtering constrains candidate selection; evidence eligibility separates the index from unreviewed content; citations are validated against supplied passage identifiers; one controlled retry and extractive fallbacks are available; and newly discovered sources are separated from canonical publication. These are implementation mechanisms, not proof that all outputs are correct. Their reliability needs to be evaluated with human-annotated and adversarially designed test sets.
+
+\section{Limitations}
+The following limitations apply to the current evidence:
+\begin{itemize}
+\item \textbf{No expert validation:} the 300 retrieval cases and 36 API requests use automatic labels. No agronomist assessed factual correctness, applicability, completeness, or safety.
+\item \textbf{No human-verified corpus items:} the current status audit reports zero human-verified knowledge units. Automated validation is not equivalent to scientific review.
+\item \textbf{Small API test:} perfect answerability-label agreement on 36 requests does not establish generalization to diverse farmer questions or distribution shifts.
+\item \textbf{Heuristic grounding checks:} citation and claim checks rely on identifier validity and lexical/structural rules rather than a validated semantic entailment procedure.
+\item \textbf{No adapter comparison:} the training record has no paired base-versus-adapter answer-quality evaluation, so improvement due to LoRA is unmeasured.
+\item \textbf{No multilingual quality study:} translation adequacy, speech-recognition WER/CER, speech synthesis quality, and parity across languages have not been measured.
+\item \textbf{No field or load study:} farmer usability, agronomic outcomes, concurrent throughput, peak memory, and sustained reliability have not been tested in a controlled deployment study.
+\end{itemize}
+Accordingly, SAWVIAL should be treated as a research prototype for evidence access and system evaluation, not as a validated agronomic decision authority.

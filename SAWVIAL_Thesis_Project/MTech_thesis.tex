@@ -1,0 +1,274 @@
+\documentclass[MTech]{ugthesis}
+
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{dashrule}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage[toc,page]{appendix}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\graphicspath{{figures/}}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\captionsetup[figure]{labelfont=bf,font=small}
+\captionsetup[table]{labelfont=bf,font=small}
+\hypersetup{
+    hidelinks,
+    pdftitle={SAWVIAL: A Multilingual Voice-Interactive Framework for Research-Grounded Soil and Water Management Advisory},
+    pdfauthor={Kunal Debnath}
+}
+
+% Keep the supplied class unchanged; use document-local front matter to avoid
+% a malformed title group and an overfull signature block in its macros.
+\makeatletter
+\renewcommand{\maketitle}{%
+    \pagenumbering{roman}
+    \thispagestyle{empty}
+    \null
+    \setcounter{page}{0}
+    \parskip=0pt
+    \begin{center}
+    \vspace*{-4ex}
+    \begin{minipage}{0.94\textwidth}
+    \centering
+    {\Large\bfseries\MakeUppercase{\@title}\par}
+    \end{minipage}
+    \vskip 8ex
+    {\large\bfseries 24CS798 / 24AI798 -- DISSERTATION PHASE -- \RomanNumeralCaps{1}\par}
+    \vskip 5ex
+    {\large\bfseries\em Submitted by\par}
+    \vskip 5ex
+    {\bfseries\bigsize\MakeUppercase{\@firstauthor}\ {\@firstauthorregno}\par}
+    \vskip 5ex
+    {\bfseries\large\em in partial fulfillment of the requirements for the degree\par}
+    {\bfseries\large\em of\par}
+    \vskip 3ex
+    {\bfseries\large MASTER OF TECHNOLOGY\par}
+    \vskip 2ex
+    {\bfseries\large\em in\par}
+    {\bfseries\large\MakeUppercase{\@department}\par}
+    \end{center}
+    \centerline{\includegraphics[scale=1.25]{cert_logo.png}}
+    \begin{center}
+    {\bfseries\large DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING\par}
+    {\bfseries\large AMRITA SCHOOL OF COMPUTING\par}
+    {\bfseries\large Amrita Vishwa Vidyapeetham\par}
+    {\large COIMBATORE -- 641 112\par}
+    \vskip 0.5em
+    {\bfseries\large\@date\par}
+    \end{center}
+    \clearpage
+}
+\renewcommand{\certificate}{%
+    \clearpage
+    \thispagestyle{empty}
+    \begin{center}
+    {\LARGE\bfseries AMRITA VISHWA VIDYAPEETHAM\par}
+    {\large\bfseries AMRITA SCHOOL OF COMPUTING, COIMBATORE\par}
+    {\large\bfseries DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING\par}
+    \vskip 1.5em
+    \includegraphics[scale=1]{cert_logo.png}\par
+    \vskip 1.5em
+    {\bigsize\bfseries BONAFIDE CERTIFICATE\par}
+    \end{center}
+    \begin{doublespacing}
+    \noindent This is to certify that the thesis entitled \textbf{\MakeUppercase{\@title}}, submitted by \textbf{\MakeUppercase{\@firstauthor}\ \@firstauthorregno}, in partial fulfillment of the requirements for the award of the degree of Master of Technology in Artificial Intelligence / Computer Science and Engineering, is a bonafide record of the work carried out under my guidance and supervision at the Department of Computer Science and Engineering, Amrita School of Computing, Coimbatore.
+    \end{doublespacing}
+    \vspace{2em}
+    \noindent
+    \begin{tabularx}{\textwidth}{p{0.45\textwidth} @{\hspace{0.06\textwidth}} p{0.45\textwidth}}
+    \begin{minipage}[t]{\linewidth}
+    \@guide\\
+    Thesis Advisor\\
+    \@designation\\
+    Department of \@guidedepartment\\[1.5em]
+    Evaluated on:\\[4em]
+    \rule{4cm}{1pt}\\
+    Internal Examiner
+    \end{minipage}
+    &
+    \begin{minipage}[t]{\linewidth}
+    \@hod\\
+    Chairperson\\
+    Department of \@guidedepartment\\[7.5em]
+    \rule{4cm}{1pt}\\
+    External Examiner
+    \end{minipage}
+    \end{tabularx}
+    \setcounter{page}{2}
+}
+\makeatother
+
+\begin{document}
+
+\title{SAWVIAL: A Multilingual Voice-Interactive Framework for Research-Grounded Soil and Water Management Advisory}
+\firstauthor{Kunal Debnath}
+\firstauthorregno{[Registration number to be confirmed]}
+\guide{[Supervisor name pending]}
+\designation{[Designation pending]}
+\guidedepartment{Computer Science and Engineering}
+\hod{[HOD name pending]}
+\department{ARTIFICIAL INTELLIGENCE / COMPUTER SCIENCE ENGINEERING}
+\date{NOVEMBER 2026}
+
+\maketitle
+\certificate
+
+\acknowledgements
+\normalfont
+I express my sincere gratitude to my supervisor, [Supervisor Name], [Designation], for academic guidance, constructive feedback, and encouragement during this project.
+
+I am grateful to Amrita Vishwa Vidyapeetham, Amrita School of Computing, and the Department of Computer Science and Engineering for the academic environment and facilities that supported this work. I also thank the faculty members and reviewers whose questions helped me clarify the system design and evaluation.
+
+I acknowledge the researchers and public institutions whose publications and agricultural resources inform the SAWVIAL knowledge base. Their work is cited in the thesis. I am thankful to my family and friends for their support throughout the project.
+
+\vspace{1em}
+\noindent Kunal Debnath\\
+\noindent Registration number: [To be confirmed]\\
+\noindent Signature: \rule{4cm}{0.4pt}
+
+\abstract
+\begin{doublespacing}
+\normalfont
+Smallholder-oriented soil and water management advice must connect a farmer's question to evidence that is relevant to the crop, management topic, and conditions stated in that question. This thesis presents SAWVIAL, a multilingual, voice-interactive advisory prototype that combines a curated agricultural document collection, structured knowledge units, hybrid retrieval, a locally hosted language model, and explicit evidence checks. The system also contains an optional scholarly-search path; newly discovered material is stored for human review rather than silently promoted into the canonical answer corpus.
+
+The current repository snapshot contains 262 source documents, 17,730 knowledge units, and 4,340 retained question-answer pairs. The active index contains 5,926 machine-validated records, with lexical, dense-vector, and typed-graph components. A Qwen2.5-1.5B-Instruct model with a LoRA adapter is used for answer generation. Language handling includes script-based detection, translation through a configured NLLB mapping, and browser or local speech paths.
+
+Evaluation is reported as separate retrieval, answerability, citation-audit, and latency measurements. On 300 automatically labelled held-out retrieval cases, Recall@5 was 0.2267, MRR was 0.1385, and document-hit@5 was 0.4133. In a separate 36-request Application Programming Interface (API) evaluation, the system's grounded/not-grounded field agreed with all expected answerability labels; this small automatic classification result is not a measure of agronomic answer correctness. Mean citation coverage was 0.502, and warm end-to-end latency had a mean of 11.04 seconds. No expert or farmer-centred quality study, translation-quality evaluation, or field trial is available in the current evidence set. The thesis therefore documents the implemented prototype and its measured behaviour without treating automated checks as scientific validation.
+\end{doublespacing}
+
+\clearpage
+\begin{singlespace}
+\tableofcontents
+\clearpage
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\clearpage
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\end{singlespace}
+
+\abbreviations
+\begin{singlespace}
+\begin{tabularx}{\textwidth}{p{0.18\textwidth} X}
+\textbf{API} & Application Programming Interface\\
+\textbf{CPU} & Central Processing Unit\\
+\textbf{FAISS} & Facebook AI Similarity Search\\
+\textbf{GPU} & Graphics Processing Unit\\
+\textbf{LLM} & Large Language Model\\
+\textbf{LoRA} & Low-Rank Adaptation\\
+\textbf{MRR} & Mean Reciprocal Rank\\
+\textbf{NDCG} & Normalized Discounted Cumulative Gain\\
+\textbf{NLLB} & No Language Left Behind\\
+\textbf{NLP} & Natural Language Processing\\
+\textbf{OCR} & Optical Character Recognition\\
+\textbf{PDF} & Portable Document Format\\
+\textbf{QA} & Question Answering\\
+\textbf{RAG} & Retrieval-Augmented Generation\\
+\textbf{SFT} & Supervised Fine-Tuning\\
+\textbf{TF-IDF} & Term Frequency--Inverse Document Frequency\\
+\end{tabularx}
+\end{singlespace}
+
+\chapter*{List of Symbols}
+\addcontentsline{toc}{chapter}{List of Symbols}
+\begin{singlespace}
+\begin{tabularx}{\textwidth}{>{$}l<{$} X}
+q & User query.\\
+d & A knowledge unit or passage.\\
+v_q,\ v_d & Lexical TF-IDF vectors for the query and passage.\\
+e_q,\ e_d & Dense embedding vectors for the query and passage.\\
+r_m(d) & Zero-based rank of passage $d$ in retrieval method $m$.\\
+k & Retrieval depth or number of returned passages.\\
+N & Number of evaluation queries.\\
+\mathrm{rel}_i & Binary relevance label of the result at rank $i$.\\
+W_0 & Frozen pretrained weight matrix.\\
+A,\ B & Trainable low-rank adapter matrices.\\
+\alpha,\ r & LoRA scaling factor and adapter rank.\\
+\end{tabularx}
+\end{singlespace}
+
+\clearpage
+\pagenumbering{arabic}
+
+\input{chapters/01-introduction}
+\input{chapters/02-literature-survey}
+\input{chapters/03-methodology}
+\input{chapters/04-results}
+\input{chapters/05-conclusion}
+
+\begin{singlespace}
+\bibliography{thesis_refer}
+\end{singlespace}
+\addcontentsline{toc}{chapter}{REFERENCES}
+
+\appendix
+\chapter{Evaluation Metrics and Interpretation}
+\label{app:metrics}
+For the retrieval evaluation, each held-out query has one automatically assigned gold knowledge-unit identifier. Recall at depth $k$ is the proportion of queries whose gold identifier appears in the first $k$ retrieved units:
+\[
+\mathrm{Recall@}k = \frac{1}{N}\sum_{i=1}^{N}
+\mathbb{1}\{\text{gold}_i \in \text{top-}k_i\}.
+\]
+Mean reciprocal rank measures the reciprocal position of the first matching gold unit, with zero assigned when it is absent:
+\[
+\mathrm{MRR} = \frac{1}{N}\sum_{i=1}^{N}\frac{1}{\mathrm{rank}_i}.
+\]
+For binary relevance, discounted cumulative gain at rank $k$ is
+\[
+\mathrm{DCG@}k = \sum_{j=1}^{k}
+\frac{2^{\mathrm{rel}_j}-1}{\log_2(j+1)},
+\qquad
+\mathrm{NDCG@}k = \frac{\mathrm{DCG@}k}{\mathrm{IDCG@}k}.
+\]
+Document-hit@k is less strict than exact unit recall: it is true when at least one retrieved unit comes from the gold source document. These values depend on the automatic gold labels and do not establish expert relevance.
+
+For the API answerability test, a positive prediction means that the returned response had its \texttt{grounded} field set to true. Accuracy, precision, recall, and F1 are calculated against expected answerability labels. These statistics measure agreement with that binary target only; the target does not score factual correctness, completeness, or the appropriateness of agricultural recommendations.
+
+\chapter{System Workflow Illustration}
+\label{app:workflow}
+Figure~\ref{fig:full-workflow} reproduces the project workflow graphic supplied with the repository. It is included as an overview; the detailed method and the evidence-qualified architecture are described in Chapter~3.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{sawvial-system-workflow-infographic.png}
+\caption{SAWVIAL workflow overview. The diagram distinguishes online query handling from offline knowledge construction, research review, and model adaptation.}
+\label{fig:full-workflow}
+\end{figure}
+
+\chapter{Reproducibility Record}
+\label{app:reproducibility}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Configuration and evidence records available for the reported repository snapshot.}
+\label{tab:reproducibility}
+\begin{tabularx}{\textwidth}{p{0.29\textwidth} X}
+\toprule
+Item & Recorded value or qualification\\
+\midrule
+Corpus snapshot & 262 source documents; 17,730 knowledge units; 4,340 retained QA pairs.\\
+Index snapshot & Built 14 November 2026; 5,926 indexed records; 282,812 lexical features; 384-dimensional dense embeddings; 280 graph nodes and 51,999 edges.\\
+Dense encoder & \texttt{sentence-transformers/all-MiniLM-L6-v2}.\\
+Language model & \texttt{Qwen/Qwen2.5-1.5B-Instruct} with a LoRA adapter.\\
+Adapter & Rank 16, alpha 32, dropout 0.05.\\
+Training split & 3,590 training and 320 validation examples, separated by source document (237 and 18 documents respectively).\\
+Training run & 440 steps over two epochs. The recorded validation loss was 0.01262 at step 400; this is a token-level training statistic, not answer-quality evidence.\\
+Retrieval test & 300 automatically labelled held-out cases; seed 42; 5\% document holdout (18 documents).\\
+API test & 36 automatically labelled requests; warm latency statistics exclude the first request.\\
+Runtime environment & A live status snapshot recorded an RTX 4060 Laptop GPU with 8,187 MB total VRAM. This is a point-in-time report, not a controlled hardware benchmark.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{Knowledge-Unit Review States}
+\label{app:review-states}
+The current dataset distinguishes three status classes used in its audit output: \emph{validated}, \emph{evidence-only}, and \emph{needs-review}. The index metadata reports 5,926 indexed records and zero records marked human-verified. Automated validation and eligibility checks are therefore not equivalent to review by an agronomist or extension professional. Newly discovered research records use a separate pending-review workflow before they can be considered for canonical publication.
+
+\end{document}

@@ -1,0 +1,1691 @@
+{
+  "n_files": 280,
+  "n_problem_files": 2,
+  "n_duplicate_files": 13,
+  "files": [
+    {
+      "file": "papers\\Brinjal\\09+-+IJAgriSci+-+SEPTEMBER-2021.pdf",
+      "status": "ok",
+      "units": 44,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Brinjal\\10+-+IJAgriSci+-+DECEMBER-2024.pdf",
+      "status": "ok",
+      "units": 41,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Brinjal\\2701-2708 (230).pdf",
+      "status": "ok",
+      "units": 57,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Brinjal\\9-2-396-611.pdf",
+      "status": "ok",
+      "units": 49,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Brinjal\\fsufs-9-1668080.pdf",
+      "status": "ok",
+      "units": 63,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Brinjal\\IJH_74_1__Jan-March_27-5-2017-87-92.pdf",
+      "status": "ok",
+      "units": 40,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Brinjal\\ojsadmin,+Art+12+-+IJAgriSci+-+JULY-2017.pdf",
+      "status": "ok",
+      "units": 45,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Brinjal\\PST-ePrint-15843-article.pdf",
+      "status": "ok",
+      "units": 130,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cabbage\\09+-+IJAgriSci+-+DECEMBER-2021.pdf",
+      "status": "ok",
+      "units": 38,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cabbage\\09+-+IJAgriSci+-+FEBRUARY-2026+-+FINAL.pdf",
+      "status": "ok",
+      "units": 33,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cabbage\\10+-+IJAgriSci+-+JULY-2024.pdf",
+      "status": "ok",
+      "units": 50,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cabbage\\11+-+IJAgriSci+-+MAY-2023.pdf",
+      "status": "ok",
+      "units": 44,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cabbage\\13+-+IJAgriSci+-+JANUARY-2022.pdf",
+      "status": "ok",
+      "units": 36,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cabbage\\269_EFFECT-OF-SOWING-DATES-AND-ORGANIC-NUTRIENTS-ON-GROWTH-AND-YIELD-OF-CABBAGE-_BRASSICA-OLERACEA-VAR.-CAPITATA_-IN-TEMPERATE-KASHMIR-INDIA.pdf",
+      "status": "ok",
+      "units": 31,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cabbage\\4.pdf",
+      "status": "ok",
+      "units": 64,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cabbage\\Final-attachment-published-A-5956-6089603e9087340b9bdcbbb1.pdf",
+      "status": "ok",
+      "units": 47,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cabbage\\kauadmin,+Prameela.pdf",
+      "status": "ok",
+      "units": 30,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cabbage\\ojsadmin,+15+-+J-AgriSci+-+FEBRUARY-2017.pdf",
+      "status": "ok",
+      "units": 31,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Carrot\\11.pdf",
+      "status": "ok",
+      "units": 41,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Carrot\\12+-+IJAgriSci+-+OCTOBER-2019.pdf",
+      "status": "ok",
+      "units": 59,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Carrot\\16+-+IJAgriSci+-+DECEMBER-2025.pdf",
+      "status": "ok",
+      "units": 49,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Carrot\\1760584322.pdf",
+      "status": "ok",
+      "units": 41,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Carrot\\203 EFFECT-OF-INTEGRATED-NUTRIENT-MANAGEMENT-ON-GROWTH-AND-YIELD-OF-CARROT-(Daucus-carota-L.)-CV.-PUSA-KESAR.pdf",
+      "status": "ok",
+      "units": 33,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Carrot\\IJH_71_2__Apr-June_21-7-2014-80-84.pdf",
+      "status": "ok",
+      "units": 33,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Carrot\\IJH_76_3__September-77-82.pdf",
+      "status": "ok",
+      "units": 48,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cauliflower\\10.pdf",
+      "status": "ok",
+      "units": 47,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cauliflower\\105 EFFECT-OF-DIFFERENT-SPACING-AND-TRANSPLANTING-DATES-ON-THE-GROWTH-AND-YIELD-OF-MID-SEASON-CAULIFLOWER-(BRASSICA-OLERACEA-VAR.-BOTRYTIS)-UNDER-SUBTROPICAL-CONDITIONS-OF-JAMMU.pdf",
+      "status": "ok",
+      "units": 55,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cauliflower\\137 SEASONAL-INCIDENCE-OF-MAJOR-INSECT-PESTS-OF-CAULIFLOWER-(Brassca-oletacea-L.-Var.-Botrytis)-IN-EASTERN-UTTAR-PRADESH-AND-THEIR-MANAGEMENT.pdf",
+      "status": "ok",
+      "units": 77,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cauliflower\\43481-102011-1-SM.pdf",
+      "status": "ok",
+      "units": 36,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cauliflower\\50141-122746-1-SM.pdf",
+      "status": "ok",
+      "units": 41,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Cauliflower\\upshrivastava,+Giri_8.4.pdf",
+      "status": "ok",
+      "units": 36,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Chilli\\15+-+IJAgriSci+-+JANUARY-2022.pdf",
+      "status": "ok",
+      "units": 54,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Chilli\\357- Impact of nano urea and nano zinc on yield and yield attributing characters of chilli (Capsicum annuum L.).pdf",
+      "status": "ok",
+      "units": 29,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Chilli\\456-673-1-SM.pdf",
+      "status": "ok",
+      "units": 26,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Chilli\\65771-165080-1-SM.pdf",
+      "status": "ok",
+      "units": 24,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Chilli\\80_4__December_2023_30-12-2023-55-61.pdf",
+      "status": "ok",
+      "units": 50,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Chilli\\Final-attachment-published-A-643-6089603e9087340b9bdcbbb1.pdf",
+      "status": "ok",
+      "units": 64,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Chilli\\Final-attachment-published-D-5782-6089603e9087340b9bdcbbb1.pdf",
+      "status": "ok",
+      "units": 56,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Chilli\\fmicb-13-899512.pdf",
+      "status": "ok",
+      "units": 112,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Chilli\\Sarangi4822026JEAI153554.pdf",
+      "status": "ok",
+      "units": 48,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Okra\\08+-+IJAgriSci+-+JUNE-2025.pdf",
+      "status": "ok",
+      "units": 54,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Okra\\09+-+IJAgriSci+-+NOVEMBER-2024.pdf",
+      "status": "ok",
+      "units": 39,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Okra\\10+Identification+of+best+cultivar+with+suitable+sowing+time+to+maximize+the+pod+yield+of+Okra+(Abelmoschus+esculentus)+in+semi+arid+regions+of+Haryana.pdf",
+      "status": "ok",
+      "units": 22,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Okra\\105-Residual Rice Herbicide Effect on Weed Control, Productivity, Nutrient Uptake and Quality Succeeding Okra.pdf",
+      "status": "ok",
+      "units": 49,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Okra\\17816-39222-1-SM.pdf",
+      "status": "ok",
+      "units": 30,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Okra\\314-Influence of spacing and Integrated Nutrient Management (INM) on yield and quality attributes of Okra cv. Anand Komal.pdf",
+      "status": "ok",
+      "units": 39,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Okra\\57-1-1-10-17.pdf",
+      "status": "no_text",
+      "units": 0,
+      "warnings": [
+        "no extractable text - probably a scanned PDF. Re-run with --ocr (requires Tesseract) or supply a text-based PDF"
+      ]
+    },
+    {
+      "file": "papers\\Okra\\PST-ePrint-11396-article.pdf",
+      "status": "ok",
+      "units": 109,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Okra\\vl8nWFIn0GXUkjiAvA905WOTZFzYyJ.pdf",
+      "status": "ok",
+      "units": 37,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Onion\\06+-+IJAgriSci+-+OCTOBER-2023.pdf",
+      "status": "ok",
+      "units": 42,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Onion\\1057-1065 (212).pdf",
+      "status": "ok",
+      "units": 68,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Onion\\16+-+IJAgriSci+-+MAY-2019.pdf",
+      "status": "ok",
+      "units": 41,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Onion\\8+IJBSM+Vol+15+Issue+7+July+2024+Goud+et+al.pdf",
+      "status": "ok",
+      "units": 30,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Onion\\AGR-17.pdf",
+      "status": "ok",
+      "units": 49,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Onion\\Article_16_D23_INDIRAGANDHI.pdf",
+      "status": "ok",
+      "units": 39,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Onion\\fmicb-15-1321921.pdf",
+      "status": "ok",
+      "units": 112,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Potato\\06+-+IJAgriSci+-+AUGUST-2024.pdf",
+      "status": "ok",
+      "units": 45,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Potato\\06+-+IJAgriSci+-+NOVEMBER-2020.pdf",
+      "status": "ok",
+      "units": 35,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Potato\\13+-+IJAgriSci+-+FEBRUARY-2021.pdf",
+      "status": "ok",
+      "units": 38,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Potato\\15++AGRO-19.pdf",
+      "status": "ok",
+      "units": 40,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Potato\\25+IJBSM+January+2023+Vol+14+Issue+1+Mishra+et+al (1).pdf",
+      "status": "ok",
+      "units": 65,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Potato\\25+IJBSM+January+2023+Vol+14+Issue+1+Mishra+et+al.pdf",
+      "status": "ok",
+      "units": 65,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Potato\\27+-+IJAgriSci+-+MAY-2022.pdf",
+      "status": "ok",
+      "units": 19,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Potato\\5+IJBSM+Vol+14+Issue+12+December+Sadawarti+et+al.pdf",
+      "status": "ok",
+      "units": 112,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Potato\\5.pdf",
+      "status": "ok",
+      "units": 37,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Potato\\ed-mausam,+6.+SAON+BANERJEE+(71-78).pdf",
+      "status": "ok",
+      "units": 65,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Potato\\fsufs-9-1668080.pdf",
+      "status": "ok",
+      "units": 63,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\02+-+IJAgriSci+-+MARCH-2026+-+FINAL.pdf",
+      "status": "ok",
+      "units": 53,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\04-Ram+K+Fagodiya.pdf",
+      "status": "ok",
+      "units": 63,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\05+-+IJAgriSci+-+JANUARY-2025.pdf",
+      "status": "ok",
+      "units": 46,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S0016706122005729-main.pdf",
+      "status": "ok",
+      "units": 124,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S0016706123001349-main.pdf",
+      "status": "ok",
+      "units": 172,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S0016706126000716-main (1).pdf",
+      "status": "ok",
+      "units": 107,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S0016706126000716-main.pdf",
+      "status": "ok",
+      "units": 107,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S0167198720306231-main.pdf",
+      "status": "ok",
+      "units": 83,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S0341816226000329-main (1).pdf",
+      "status": "ok",
+      "units": 151,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S0341816226000329-main.pdf",
+      "status": "ok",
+      "units": 151,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S1470160X17305617-main.pdf",
+      "status": "ok",
+      "units": 123,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S2352009424001172-main.pdf",
+      "status": "ok",
+      "units": 145,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S2352009426000337-main (1).pdf",
+      "status": "ok",
+      "units": 169,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S2352009426000337-main.pdf",
+      "status": "ok",
+      "units": 169,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S2667006221000150-main.pdf",
+      "status": "ok",
+      "units": 134,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S266701002500294X-main.pdf",
+      "status": "ok",
+      "units": 136,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S2950289625000466-main (1).pdf",
+      "status": "ok",
+      "units": 86,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S2950289625000466-main.pdf",
+      "status": "ok",
+      "units": 86,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S2950289626000333-main (1).pdf",
+      "status": "ok",
+      "units": 157,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\1-s2.0-S2950289626000333-main.pdf",
+      "status": "ok",
+      "units": 157,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\12870_2025_Article_6128.pdf",
+      "status": "ok",
+      "units": 125,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\13205_2017_Article_810.pdf",
+      "status": "ok",
+      "units": 85,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\13205_2018_Article_1317.pdf",
+      "status": "ok",
+      "units": 107,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\13280_2025_Article_2188.pdf",
+      "status": "ok",
+      "units": 92,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\169.pdf",
+      "status": "ok",
+      "units": 32,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\19+-+IJAgriSci+-+OCTOBER-2019.pdf",
+      "status": "ok",
+      "units": 47,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\22+-+IJAgriSci+-+JULY-2019.pdf",
+      "status": "ok",
+      "units": 44,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\28+-+IJAgriSci+-+AUGUST-2020.pdf",
+      "status": "ok",
+      "units": 54,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\41467_2024_Article_53169.pdf",
+      "status": "ok",
+      "units": 132,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\41598_2020_Article_79883.pdf",
+      "status": "ok",
+      "units": 81,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\41598_2020_Article_80364.pdf",
+      "status": "ok",
+      "units": 91,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\41598_2021_Article_89737.pdf",
+      "status": "ok",
+      "units": 98,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\41598_2024_Article_56618.pdf",
+      "status": "ok",
+      "units": 121,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\41598_2025_Article_11104.pdf",
+      "status": "ok",
+      "units": 120,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\6.pdf",
+      "status": "ok",
+      "units": 33,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Effect of addition of organic manures on basmati yield, nutrient.pdf",
+      "status": "ok",
+      "units": 97,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\EJSS-67-421.pdf",
+      "status": "ok",
+      "units": 83,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\EJSS-72-1742.pdf",
+      "status": "ok",
+      "units": 139,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\EMS94256.pdf",
+      "status": "ok",
+      "units": 113,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\fiae127.pdf",
+      "status": "ok",
+      "units": 147,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\fmicb-14-1158784.pdf",
+      "status": "ok",
+      "units": 79,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\fmicb-14-1181317.pdf",
+      "status": "ok",
+      "units": 119,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\fmicb-15-1444903.pdf",
+      "status": "ok",
+      "units": 107,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\fnut-10-1127970.pdf",
+      "status": "ok",
+      "units": 92,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\fpls-07-00990.pdf",
+      "status": "ok",
+      "units": 97,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\fpls-15-1408515.pdf",
+      "status": "ok",
+      "units": 117,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\fpls-15-1439523.pdf",
+      "status": "ok",
+      "units": 106,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\fsoil-04-1462428.pdf",
+      "status": "ok",
+      "units": 80,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\fsufs-9-1604101.pdf",
+      "status": "ok",
+      "units": 102,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\gags-64-1359415.pdf",
+      "status": "ok",
+      "units": 86,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\ICAR Paper 1.pdf",
+      "status": "ok",
+      "units": 37,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\ICAR paper 2.pdf",
+      "status": "ok",
+      "units": 32,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\ICAR paper 3.pdf",
+      "status": "ok",
+      "units": 44,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\ICAR paper 4.pdf",
+      "status": "ok",
+      "units": 43,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\icar paper.pdf",
+      "status": "ok",
+      "units": 69,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\ICAR Ppaper5.pdf",
+      "status": "ok",
+      "units": 43,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\ICAR.pdf",
+      "status": "ok",
+      "units": 35,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Impact of conservation tillage in rice\u2013based cropping systems on soil.pdf",
+      "status": "ok",
+      "units": 98,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Improvement of soil health and nutrient transformations under.pdf",
+      "status": "ok",
+      "units": 114,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Indian Farming November 2025 ICAR - Copy.pdf",
+      "status": "ok",
+      "units": 480,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Indian Farming November 2025 ICAR.pdf",
+      "status": "ok",
+      "units": 480,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\land-11-01180-v2.pdf",
+      "status": "ok",
+      "units": 142,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\land-11-02279.pdf",
+      "status": "ok",
+      "units": 161,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\land-12-01841 (1).pdf",
+      "status": "ok",
+      "units": 113,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\land-12-01841.pdf",
+      "status": "ok",
+      "units": 113,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Long-term application of organic manures and chemical fertilizers.pdf",
+      "status": "ok",
+      "units": 72,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\main (1).pdf",
+      "status": "ok",
+      "units": 106,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Mapping-25-years-of-hydrogel-research-in-soil-health--Bibliometr_2026_Soil-A.pdf",
+      "status": "ok",
+      "units": 84,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Optimizing-biochar-use-in-rice-production-for-improving-soil-heal_2026_Soil-.pdf",
+      "status": "ok",
+      "units": 192,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\paper.pdf",
+      "status": "ok",
+      "units": 114,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\peerj-11-16271.pdf",
+      "status": "ok",
+      "units": 199,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\plants-11-01229.pdf",
+      "status": "ok",
+      "units": 114,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\pnas.202118931.pdf",
+      "status": "ok",
+      "units": 88,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\pone.0247177.pdf",
+      "status": "ok",
+      "units": 188,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\pone.0318678.pdf",
+      "status": "ok",
+      "units": 132,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\PracticalManualSoilfertility-1.pdf",
+      "status": "ok",
+      "units": 256,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Prediction-of-available-soil-nitrogen-using-Vis-NIR-and-MIR-spect_2026_Soil-.pdf",
+      "status": "ok",
+      "units": 62,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\rstb20072178.pdf",
+      "status": "ok",
+      "units": 155,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\s13593-026-01111-z.pdf",
+      "status": "ok",
+      "units": 104,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\s44378-026-00194-0.pdf",
+      "status": "ok",
+      "units": 129,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\SCIENTIFICA2016-3604026.pdf",
+      "status": "ok",
+      "units": 68,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Sixteen-years-of-two-stage-floodplain-development--Long-term-_2026_Soil-Adva.pdf",
+      "status": "ok",
+      "units": 124,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Soil Use and Management - 2026 - Choudhary - Soil Cracking in Vertisols  Mechanism  Impacts and Management Strategies.pdf",
+      "status": "ok",
+      "units": 130,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Soil-moisture-downscaling-using-machine-learning-with-scale-awa_2026_Soil-Ad.pdf",
+      "status": "ok",
+      "units": 120,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\soils_of_india_classification_current_science_2013.pdf",
+      "status": "ok",
+      "units": 160,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Sorptivity-function-and-water-repellency-determined-by-miniaturiz_2026_Soil-.pdf",
+      "status": "ok",
+      "units": 70,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\sustainability-07-03528.pdf",
+      "status": "ok",
+      "units": 279,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\sustainability-08-00565.pdf",
+      "status": "ok",
+      "units": 291,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Sustainable-soil-management--Insights-from-a-47-year-maiz_2024_Applied-Soil-.pdf",
+      "status": "ok",
+      "units": 123,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\TI-17-102.pdf",
+      "status": "ok",
+      "units": 27,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\Towards-a-two-stage-low-cost-soil-carbon-estimation-over-large-_2026_Soil-Ad.pdf",
+      "status": "ok",
+      "units": 140,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil\\toxics-11-00422.pdf",
+      "status": "ok",
+      "units": 177,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\1-s2.0-S0378377403001781-main.pdf",
+      "status": "ok",
+      "units": 124,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\1-s2.0-S2095633915300721-main.pdf",
+      "status": "ok",
+      "units": 42,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\1-s2.0-S2095633915301210-main.pdf",
+      "status": "ok",
+      "units": 38,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\1-s2.0-S2095633916300521-main.pdf",
+      "status": "ok",
+      "units": 94,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\1-s2.0-S2589471425000117-main.pdf",
+      "status": "ok",
+      "units": 169,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\1-s2.0-S2772809923000497-main.pdf",
+      "status": "ok",
+      "units": 89,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\1.pdf",
+      "status": "ok",
+      "units": 72,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\11 (1).pdf",
+      "status": "ok",
+      "units": 100,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\15947-34434-1-SM.pdf",
+      "status": "ok",
+      "units": 58,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\2 (3).pdf",
+      "status": "ok",
+      "units": 65,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\2 (4).pdf",
+      "status": "ok",
+      "units": 31,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\26+-+IJAgriSci+-+AUGUST-2019.pdf",
+      "status": "ok",
+      "units": 49,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\3 (2).pdf",
+      "status": "ok",
+      "units": 37,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\3 (3).pdf",
+      "status": "ok",
+      "units": 68,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\37140-85389-1-SM.pdf",
+      "status": "ok",
+      "units": 43,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\42.SWC_agronomyandAFS_IJ_of_agronomy.pdf",
+      "status": "ok",
+      "units": 114,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\5 (1).pdf",
+      "status": "ok",
+      "units": 22,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\5.pdf",
+      "status": "ok",
+      "units": 22,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\6 (1).pdf",
+      "status": "ok",
+      "units": 88,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\63236-159660-1-SM.pdf",
+      "status": "ok",
+      "units": 162,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\9.pdf",
+      "status": "ok",
+      "units": 57,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\93-96.pdf",
+      "status": "ok",
+      "units": 21,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\AmreshChaudharyetal.pdf",
+      "status": "ok",
+      "units": 47,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\ed-mausam,+3.+R.+N.+ADHIKARI+(361-364).pdf",
+      "status": "partial",
+      "units": 9,
+      "warnings": [
+        "3/4 pages have little or no text"
+      ]
+    },
+    {
+      "file": "papers\\soil and water conservation\\Effect_of_conservation_agricultural_practices_and_.pdf",
+      "status": "ok",
+      "units": 44,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\Evaluating_the_effects_of_soil_and_water_conservat.pdf",
+      "status": "ok",
+      "units": 128,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\fsufs-10-1872648.pdf",
+      "status": "ok",
+      "units": 115,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\fsufs-9-1612949.pdf",
+      "status": "ok",
+      "units": 201,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\Gupta-Soilwaterconservation-2021.pdf",
+      "status": "ok",
+      "units": 64,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\ijdard-25-2-019.pdf",
+      "status": "ok",
+      "units": 48,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\ijdard-34-2-002.pdf",
+      "status": "ok",
+      "units": 67,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\IWDP0001.pdf",
+      "status": "ok",
+      "units": 108,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\JINGERMOISTURECONSERVATION.pdf",
+      "status": "ok",
+      "units": 47,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\joae-44-3-012.pdf",
+      "status": "ok",
+      "units": 40,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\Land_degradation_and_integrated_watershed_manageme.pdf",
+      "status": "ok",
+      "units": 66,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\MGEOSE-31 Watershed Management_Book.pdf",
+      "status": "ok",
+      "units": 736,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\RA_00140.pdf",
+      "status": "ok",
+      "units": 251,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\ResearchPaper_RaviDupdal_IJSC_2024.pdf",
+      "status": "ok",
+      "units": 54,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\s41598-022-16049-x (1).pdf",
+      "status": "ok",
+      "units": 156,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\s41598-022-16049-x.pdf",
+      "status": "ok",
+      "units": 156,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\s41598-025-34861-z.pdf",
+      "status": "ok",
+      "units": 160,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\s41598-026-61203-4_reference.pdf",
+      "status": "ok",
+      "units": 128,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\s42452-025-07287-5.pdf",
+      "status": "ok",
+      "units": 124,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\s44378-026-00259-0.pdf",
+      "status": "ok",
+      "units": 193,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\sample_soil_water_paper.pdf",
+      "status": "ok",
+      "units": 5,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\Soil_waterconservationIndiaStrategiesmanivannanetal.pdf",
+      "status": "ok",
+      "units": 62,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\sustainability-08-00565.pdf",
+      "status": "ok",
+      "units": 291,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\sustainability-16-03996.pdf",
+      "status": "ok",
+      "units": 127,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\water-14-03623-v2 (1).pdf",
+      "status": "ok",
+      "units": 142,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\water-14-03623-v2.pdf",
+      "status": "ok",
+      "units": 142,
+      "warnings": []
+    },
+    {
+      "file": "papers\\soil and water conservation\\water-15-01467-v3.pdf",
+      "status": "ok",
+      "units": 218,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Tomato\\07+-+IJAgriSci+-+AUGUST-2024.pdf",
+      "status": "ok",
+      "units": 51,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Tomato\\13+-+IJAgriSci+-+SEPTEMBER-2022.pdf",
+      "status": "ok",
+      "units": 38,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Tomato\\3+Consequences+of+front+line+demonstration+of+Tomato+cv.+Arka+Rakshak+in (2).pdf",
+      "status": "ok",
+      "units": 53,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Tomato\\Final-attachment-published-A-5751-6089603e9087340b9bdcbbb1.pdf",
+      "status": "ok",
+      "units": 53,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Tomato\\fpls-12-786688.pdf",
+      "status": "ok",
+      "units": 100,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Tomato\\fpls-16-1626136.pdf",
+      "status": "ok",
+      "units": 101,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Tomato\\horticulturae-10-00766-v2.pdf",
+      "status": "ok",
+      "units": 135,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Tomato\\PST-ePrint-7023-article.pdf",
+      "status": "ok",
+      "units": 68,
+      "warnings": []
+    },
+    {
+      "file": "papers\\Tomato\\sustainability-15-01331-v2.pdf",
+      "status": "ok",
+      "units": 140,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-0378377496012474-main.pdf",
+      "status": "ok",
+      "units": 68,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0022169421001505-main.pdf",
+      "status": "ok",
+      "units": 165,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0022169426014058-main.pdf",
+      "status": "ok",
+      "units": 295,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0301479725034048-main.pdf",
+      "status": "ok",
+      "units": 114,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S037837740300146X-main.pdf",
+      "status": "ok",
+      "units": 120,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377407003198-main.pdf",
+      "status": "ok",
+      "units": 83,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377409002388-main.pdf",
+      "status": "ok",
+      "units": 70,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377410002969-main.pdf",
+      "status": "ok",
+      "units": 115,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377410003689-main.pdf",
+      "status": "ok",
+      "units": 146,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377412000273-main.pdf",
+      "status": "ok",
+      "units": 222,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377416301755-main.pdf",
+      "status": "ok",
+      "units": 120,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377417303918-main.pdf",
+      "status": "ok",
+      "units": 196,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377418312538-main.pdf",
+      "status": "ok",
+      "units": 62,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377421000366-main.pdf",
+      "status": "ok",
+      "units": 100,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377422006448-main.pdf",
+      "status": "ok",
+      "units": 150,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377424000933-main.pdf",
+      "status": "ok",
+      "units": 193,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377424003755-main.pdf",
+      "status": "ok",
+      "units": 131,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377425000617-main.pdf",
+      "status": "ok",
+      "units": 178,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377425001258-main.pdf",
+      "status": "ok",
+      "units": 121,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377426003586-main.pdf",
+      "status": "ok",
+      "units": 92,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377426004026-main.pdf",
+      "status": "ok",
+      "units": 158,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S0378377426004646-main.pdf",
+      "status": "ok",
+      "units": 180,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S2214581819301909-main.pdf",
+      "status": "ok",
+      "units": 105,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S2214714424015496-main.pdf",
+      "status": "ok",
+      "units": 164,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S2352801X19303959-main.pdf",
+      "status": "ok",
+      "units": 61,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S2468312426000192-main.pdf",
+      "status": "ok",
+      "units": 132,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\1-s2.0-S3050475925003999-main.pdf",
+      "status": "ok",
+      "units": 105,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\12594_2021_Article_1678.pdf",
+      "status": "ok",
+      "units": 89,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\24+-+IJAgriSci+-+NOVEMBER-2020.pdf",
+      "status": "ok",
+      "units": 53,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\3.pdf",
+      "status": "ok",
+      "units": 68,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\4prakasarao.pdf",
+      "status": "ok",
+      "units": 111,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\66196-165987-1-SM.pdf",
+      "status": "ok",
+      "units": 177,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Applied Eco Perspectives Pol - 2020 - Mukherji - Sustainable Groundwater Management in India Needs a Water\u2010Energy\u2010Food.pdf",
+      "status": "ok",
+      "units": 72,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Assessment of Water Resources Availability in Krishna Upper Basin of India.pdf",
+      "status": "ok",
+      "units": 51,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Assessment_of_Variability_of_Rainfall_an.pdf",
+      "status": "ok",
+      "units": 144,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\BK Rao-Decisionsupportsystem-2009.pdf",
+      "status": "ok",
+      "units": 88,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\CLEAN Soil Air Water - 2014 - Krishna Rao - Effectiveness of Dichanthium annulatum in Watercourses for Reducing Sediment.pdf",
+      "status": "ok",
+      "units": 65,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\frwa-03-628955.pdf",
+      "status": "ok",
+      "units": 123,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\frwa-8-1868156.pdf",
+      "status": "ok",
+      "units": 146,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\ICAR paper.pdf",
+      "status": "ok",
+      "units": 32,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\ICAR paper2.pdf",
+      "status": "ok",
+      "units": 59,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\ICAR paper3.pdf",
+      "status": "ok",
+      "units": 22,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\ICAR paper4.pdf",
+      "status": "ok",
+      "units": 35,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Irrigation and Drainage - 2017 - Sikka - Climate\u2010Smart Land and Water Management for Sustainable Agriculture.pdf",
+      "status": "ok",
+      "units": 92,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Irrigation and Drainage - 2021 - Gupta - On\u2010farm irrigation water management in India  Challenges and research gaps.pdf",
+      "status": "ok",
+      "units": 143,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Irrigation and Drainage - 2022 - Sikka - Agricultural water management practices to improve the climate resilience of.pdf",
+      "status": "ok",
+      "units": 147,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Irrigation and Drainage - 2026 - Singh - Drivers and Challenges of Micro\u2010Irrigation Adoption and Intensity in India  A.pdf",
+      "status": "ok",
+      "units": 105,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Land Degrad Dev - 2020 - Kumar - Development of degraded ravine lands of Western India using Sapota  Achras zapota  (1).pdf",
+      "status": "ok",
+      "units": 68,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\lhae041.pdf",
+      "status": "ok",
+      "units": 228,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\s10040-019-01951-y.pdf",
+      "status": "ok",
+      "units": 161,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\s10668-026-07392-4.pdf",
+      "status": "ok",
+      "units": 123,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\s12571-024-01437-0.pdf",
+      "status": "ok",
+      "units": 127,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\s41467-024-52858-6.pdf",
+      "status": "ok",
+      "units": 125,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\s41598-026-46780-8.pdf",
+      "status": "ok",
+      "units": 131,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\s42452-021-04417-7.pdf",
+      "status": "ok",
+      "units": 138,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\s44288-026-00607-1.pdf",
+      "status": "ok",
+      "units": 95,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Summary_SynthesisBook.pdf",
+      "status": "ok",
+      "units": 272,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Sustainable water management in agriculture under climate change.pdf",
+      "status": "ok",
+      "units": 76,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Water Resources Research - 2022 - Yao - Conjunctive Water Management for Agriculture With Groundwater Salinity.pdf",
+      "status": "ok",
+      "units": 140,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Water_Management_in_Agriculture_A_Survey_on_Current_Challenges_and_Technological_Solutions.pdf",
+      "status": "ok",
+      "units": 119,
+      "warnings": []
+    },
+    {
+      "file": "papers\\water\\Water_Resources_Management_in_India-Challenges_and.pdf",
+      "status": "ok",
+      "units": 71,
+      "warnings": []
+    }
+  ]
+}

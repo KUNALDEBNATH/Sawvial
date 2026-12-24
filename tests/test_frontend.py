@@ -33,7 +33,8 @@ def test_js_files_parse():
 def test_new_i18n_keys_exist_in_all_seven_languages():
     text = js("i18n.js")
     for key in ("chat.micDenied", "chat.micNoSpeech", "chat.micUnsupported", "chat.retry", "chat.noLink", "chat.noteSingle",
-                "chat.stageOnline", "chat.stageReading", "chat.noteWeb", "chat.noteDiffering", "chat.kindOfficial", "chat.sourceOpen"):
+                "chat.stageOnline", "chat.stageReading", "chat.noteWeb", "chat.noteDiffering", "chat.kindOfficial", "chat.sourceOpen",
+                "hero.soundOn", "hero.soundOff"):
         block = text[text.index(f'"{key}"'):]
         block = block[:block.index("},")]
         for lang in ("en", "hi", "bn", "ta", "te", "kn", "mr"):

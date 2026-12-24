@@ -27,10 +27,66 @@
     send: document.getElementById("send-btn"),
     recLabel: document.getElementById("rec-label"),
     toast: document.getElementById("toast"),
+    cropPicker: document.getElementById("crop-picker"),
+    cropSelect: document.getElementById("crop-select"),
+    cropEmoji: document.getElementById("crop-picker-emoji"),
   };
 
   const STORE = "sawvialChats";
   const ACTIVE = "sawvialActiveChat";
+  const CROP_KEY = "sawvialSelectedCrop";
+
+  /* ---------- vegetable focus picker ----------
+     The home page (index.html) can deep-link here with ?crop=tomato. The choice then persists
+     (localStorage) across questions in this browser until the farmer picks "Soil & Water" again,
+     so every question in the session - however it's phrased - is scoped to that crop. This both
+     narrows the retrieved evidence to the right vegetable AND skips searching the rest of the
+     knowledge base, so local retrieval is faster, not just more on-topic. */
+  function getSelectedCrop() {
+    try { return sessionStorage.getItem(CROP_KEY) || localStorage.getItem(CROP_KEY) || ""; }
+    catch (e) { return ""; }
+  }
+  function setSelectedCrop(value) {
+    value = value || "";
+    try { sessionStorage.setItem(CROP_KEY, value); localStorage.setItem(CROP_KEY, value); }
+    catch (e) { /* ignore (private browsing, storage disabled, ...) */ }
+    try {
+      const url = new URL(window.location.href);
+      if (value) url.searchParams.set("crop", value);
+      else url.searchParams.delete("crop");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (e) { /* URL updates may be unavailable in file-based previews. */ }
+    if (el.cropPicker) el.cropPicker.setAttribute("data-crop", value);
+    if (el.cropSelect && el.cropSelect.value !== value) el.cropSelect.value = value;
+    if (el.cropEmoji) {
+      const opt = el.cropSelect && el.cropSelect.querySelector('option[value="' + value + '"]');
+      el.cropEmoji.textContent = (opt && opt.getAttribute("data-emoji")) || "💧";
+    }
+  }
+  function switchCrop(value) {
+    const previous = getSelectedCrop();
+    if (value === previous) {
+      const active = current();
+      if (active && typeof active.crop === "string" && active.crop !== value) {
+        if (busy) stopGeneration();
+        setSelectedCrop(value);
+        newChat();
+        return;
+      }
+      setSelectedCrop(value);
+      return;
+    }
+    const chat = current();
+    if (chat && typeof chat.crop !== "string") chat.crop = previous;
+    if (busy) stopGeneration();
+    setSelectedCrop(value);
+    newChat();
+  }
+  if (el.cropSelect) {
+    el.cropSelect.addEventListener("change", function () {
+      switchCrop(el.cropSelect.value);
+    });
+  }
 
   const SPEECH_LOCALE = {
     hi: "hi-IN", bn: "bn-IN", ta: "ta-IN", te: "te-IN",
@@ -100,6 +156,7 @@
       title: firstMessage.length > 46 ? firstMessage.slice(0, 46).trim() + "…" : firstMessage,
       createdAt: Date.now(),
       lang: getSelectedLanguage() || "en",
+      crop: getSelectedCrop(),
       messages: [],
     };
     chats.unshift(chat);
@@ -330,13 +387,16 @@
       if (url) links.push(linkHtml(url, t("chat.sourceOpen") === "chat.sourceOpen" ? "Source" : t("chat.sourceOpen")));
       const title = escapeHtml(s.title || "");
       const kind = KIND_KEYS[s.source_type] ? t(KIND_KEYS[s.source_type]) : "";
+      const verificationKey = SOURCE_VERIFICATION_KEYS[s.source_verification];
+      const verification = verificationKey ? t(verificationKey) : "";
       const badge = (kind || s.origin === "web")
         ? '<span class="src-kind">' + escapeHtml([kind, s.origin === "web" ? t("chat.originWeb") : ""].filter(Boolean).join(" · ")) + "</span> " : "";
       return '<li>' + badge + '<span class="src-id">' + escapeHtml(s.id) + "</span> " +
         (head ? escapeHtml(head) + ". " : "") + (title ? "<em>" + title + "</em>. " : "") +
         (venue ? escapeHtml(venue) + ". " : "") +
         (links.length ? '<span class="src-links">' + links.join(" · ") + "</span>"
-                      : '<span class="src-nolink">(' + escapeHtml(t("chat.noLink")) + ")</span>") + "</li>";
+                      : '<span class="src-nolink">(' + escapeHtml(t("chat.noLink")) + ")</span>") +
+        (verification ? '<div class="src-verification">' + escapeHtml(verification) + "</div>" : "") + "</li>";
     }).join("");
     return (
       '<details class="sources" open><summary>' + escapeHtml(t("chat.sources")) +
@@ -345,7 +405,15 @@
   }
 
   const NOTE_KEYS = { single_source: "chat.noteSingle", partially_supported: "chat.notePartial",
-                      extractive_fallback: "chat.noteExtractive", web_unreviewed: "chat.noteWeb" };
+                      extractive_fallback: "chat.noteExtractive", web_unreviewed: "chat.noteWeb",
+                      evidence_limited_follow_up: "chat.noteEvidenceLimited",
+                      regional_evidence_unverified: "chat.noteRegionUnverified" };
+  const SOURCE_VERIFICATION_KEYS = {
+    trusted_page_fetched_metadata_unverified: "chat.sourceFetchedMetadataUnverified",
+    traceable_metadata_unverified: "chat.sourceMetadataUnverified",
+    bibliography_metadata_unverified: "chat.sourceBibliographyUnverified",
+    unverifiable_metadata: "chat.sourceMetadataIncomplete"
+  };
   const BANNER_KEYS = { translation_unavailable: "chat.noteTranslation", translation_failed: "chat.noteTranslation",
                         input_translation_unavailable: "chat.noteInputTranslation" };
   function notesHtml(notes) {
@@ -378,7 +446,8 @@
     return (cited.length ? cited : list).slice(0, 4).map(function (s) {
       return { id: s.id, title: s.title, authors: s.authors, year: s.year, journal: s.journal,
                doi: s.doi, url: s.url, page: s.page, origin: s.origin, source_type: s.source_type,
-               trust_tier: s.trust_tier, retrieved_at: s.retrieved_at };
+               trust_tier: s.trust_tier, retrieved_at: s.retrieved_at,
+               source_verification: s.source_verification };
     });
   }
 
@@ -390,6 +459,7 @@
       ".sources ul{margin:6px 0 0;padding-left:18px}" +
       ".sources li{margin:3px 0;line-height:1.35}" +
       ".src-id{font-family:ui-monospace,Consolas,monospace;font-size:11px;opacity:.7}" +
+      ".src-verification{font-size:11px;opacity:.75;margin-top:2px}" +
       ".src-links a{text-decoration:underline}.src-nolink{opacity:.65;font-style:italic}" +
       ".notes{margin-top:8px;font-size:12.5px;opacity:.8;font-style:italic}.notes span+span:before{content:' · '}" +
       ".retry-row{margin-top:10px}.retry{cursor:pointer}" +
@@ -540,14 +610,15 @@
 
     const call =
       typeof window.sawvialAsk === "function"
-        ? window.sawvialAsk(question, code, history, requestId, onStage)
+        ? window.sawvialAsk(question, code, history, requestId, onStage, getSelectedCrop())
         : Promise.reject(new Error("js/sawvial-api.js is not loaded"));
 
     call.then(function (res) {
       if (requestId !== activeRequestId) return;
       const answer = ((res && res.answer) || "").trim();
       if (!answer) throw new Error("empty answer");
-      const sources = res.grounded ? pickSources(res.sources) : [];
+      const hasCitedSources = (res.sources || []).some(function (source) { return source.cited; });
+      const sources = res.grounded || hasCitedSources ? pickSources(res.sources) : [];
       // text_language = language the answer text is REALLY written in (English if translation was unavailable)
       const answerLang = res.text_language || code;
       const notes = ((res.grounding && res.grounding.notes) || []).slice();
@@ -993,6 +1064,8 @@
     if (open) {
       stopSpeech();
       activeId = open.getAttribute("data-open");
+      const chat = current();
+      if (chat && typeof chat.crop === "string") setSelectedCrop(chat.crop);
       save();
       render();
       closeSidebar();
@@ -1066,6 +1139,11 @@
   load();
   if (typeof applyI18n === "function") applyI18n();
   render();
+
+  // Vegetable deep link from the home page (ask.html?crop=tomato) takes priority over a
+  // previously-remembered choice; with no ?crop= at all, keep whatever was selected before.
+  const cropParam = new URLSearchParams(window.location.search).get("crop");
+  switchCrop(cropParam !== null ? cropParam : getSelectedCrop());
 
   // Topic deep link from the landing page (ask.html?topic=water)
   const topicParam = new URLSearchParams(window.location.search).get("topic");

@@ -9,8 +9,7 @@ page's text when the embedded PDF metadata is missing or generic
 from __future__ import annotations
 
 import re
-from pathlib import Path
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 from sawvial.ingestion.pdf_loader import RawDocument
 
@@ -31,9 +30,15 @@ def _first_page_text(doc: RawDocument, n_chars: int = 3000) -> str:
     return doc.pages[0].plain_text[:n_chars]
 
 
-def _guess_title(doc: RawDocument, pdf_meta_title: str) -> str:
-    if pdf_meta_title and not _GENERIC_TITLE_RE.match(pdf_meta_title.strip()):
-        return pdf_meta_title.strip()
+def _guess_title(doc: RawDocument, pdf_meta_title: str) -> Optional[str]:
+    if pdf_meta_title:
+        candidate = pdf_meta_title.strip()
+        if not _GENERIC_TITLE_RE.match(candidate) and not re.search(
+            r"(?:^[A-Za-z]:[\\/]|^[/\\]|\.pdf$|\.lnk$|google.?drive|shortcut)",
+            candidate,
+            re.IGNORECASE,
+        ):
+            return candidate
 
     # Heuristic: largest-font line(s) near the top of page 1 are usually the title.
     if doc.pages:
@@ -43,10 +48,14 @@ def _guess_title(doc: RawDocument, pdf_meta_title: str) -> str:
             max_size = max(b.font_size for b in blocks)
             candidates = [b.text for b in blocks if b.font_size >= max_size - 0.5]
             title = " ".join(candidates[:3]).strip()
-            if title:
+            if title and not re.search(
+                r"(?:^[A-Za-z]:[\\/]|^[/\\]|\.pdf$|google.?drive|shortcut)",
+                title,
+                re.IGNORECASE,
+            ):
                 return title
 
-    return Path(doc.filename).stem.replace("_", " ").replace("-", " ").strip()
+    return None
 
 
 def _guess_authors(pdf_meta_author: str) -> List[str]:

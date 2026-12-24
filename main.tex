@@ -1,0 +1,789 @@
+\documentclass{ieeeaccess}
+% IEEE Access template preamble retained from the supplied ACCESS template.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{float}
+\floatstyle{ruled}
+\newfloat{algorithm}{tbp}{loa}
+\floatname{algorithm}{Algorithm}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{textcomp}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage{bm}
+% The supplied class redefines TeX's \year primitive; PGF uses it as a numeric seed.
+\let\ieeeaccessyear\year
+\def\year{2026}
+\usepackage{pgfplots}
+\let\year\ieeeaccessyear
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[breaklinks=true,colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+\definecolor{sawvialaccessblue}{cmyk}{1,0.3,0,0.2}
+\colorlet{accessblue}{sawvialaccessblue}
+\makeatletter
+\AtBeginDocument{\DeclareMathVersion{bold}
+\SetSymbolFont{operators}{bold}{T1}{times}{b}{n}
+\SetSymbolFont{NewLetters}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathrm}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathit}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathbf}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathtt}{bold}{OT1}{pcr}{b}{n}
+\SetSymbolFont{symbols}{bold}{OMS}{cmsy}{b}{n}
+\renewcommand\boldmath{\@nomath\boldmath\mathversion{bold}}}
+\makeatother
+
+\setlength{\titlewidth}{170mm}
+\def\titlefont{\sffamily\fontencoding{T1}\fontfamily{qhvc}\fontseries{b}\fontshape{n}\fontsize{27.5}{31.75}\selectfont\mediummath}
+\def\authorfont{\sffamily\fontencoding{T1}\fontfamily{qhv}\fontseries{b}\fontshape{n}\fontsize{11.2}{13.4}\selectfont}
+\def\addressfont{\rmfamily\fontencoding{T1}\fontfamily{qtm}\fontseries{m}\fontshape{n}\fontsize{7.6}{9.1}\selectfont}
+\def\correspfont{\rmfamily\fontencoding{T1}\fontfamily{qtm}\fontseries{m}\fontshape{n}\fontsize{8.7}{10.6}\selectfont}
+\def\figcapfont{\def\textit##1{{\sffamily\fontshape{it}\selectfont##1}}\sffamily\fontencoding{T1}\fontfamily{qhv}\fontseries{b}\fontsize{7}{8.4}\selectfont\mediummath}
+\def\tablecapfont{\def\textit##1{{\sffamily\fontshape{it}\selectfont##1}}\sffamily\fontencoding{T1}\fontfamily{qhv}\fontseries{b}\fontsize{7}{8.4}\selectfont\mediummath}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+\history{}
+\doi{Not assigned}
+\vol{TBD}
+\year{2026}
+
+\title{SAWVIAL: A Multilingual Voice-Interactive Framework for Research-Grounded Soil and Water Management Advisory}
+
+\author{\uppercase{Kunal Debnath}\authorrefmark{1},
+\uppercase{Dr. Senthil Kumar Thangavel}\authorrefmark{2},
+\uppercase{Dr. B. Krishna Rao}\authorrefmark{3},
+\uppercase{Dr. Shunmuga Priya MC}\authorrefmark{4},
+\uppercase{Battu Hasini}\authorrefmark{5}}
+
+\address[1]{Department of Artificial Intelligence and Engineering, Amrita School of Computing, Amrita Vishwa Vidyapeetham, Coimbatore, India (e-mail: cb.sc.p2aie25037@cb.students.amrita.edu)}
+\address[2]{Department of Computer Science and Engineering, Amrita School of Computing, Amrita Vishwa Vidyapeetham, Coimbatore, India (e-mail: t\_senthilkumar@cb.amrita.edu)}
+\address[3]{Soil and Water Conservation Engineering, Indian Council of Agricultural Research, India (e-mail: b.krishnarao@icar.org.in)}
+\address[4]{Data Science Institute, University of Galway, Ireland (e-mail: shunmugapriya.mc.ads@kct.ac.in)}
+\address[5]{Department of Computer Science and Engineering, Amrita School of Computing, Amrita Vishwa Vidyapeetham, Coimbatore, India (e-mail: cb.sc.u4cse24068@cb.students.amrita.edu)}
+
+% Running author text intentionally suppressed for this unassigned journal issue.
+\markboth{}{}
+\corresp{Corresponding author: Kunal Debnath (e-mail: cb.sc.p2aie25037@cb.students.amrita.edu).}
+
+\begin{abstract}
+Farmers and practitioners need reliable soil- and water-management evidence, yet research is dispersed and crop- and aspect-specific recommendations can be difficult to retrieve. Generic retrieval may miss conceptual relationships; language models may answer without domain grounding, while repository gaps and language diversity constrain access. The gap is an integrated workflow for contextual retrieval, grounded generation, scholarly fallback, and evidence review. SAWVIAL structures research as traceable knowledge units and applies crop filters and aspect-evidence checks. It combines unigram/bigram TF--IDF with 384-dimensional \texttt{all-MiniLM-L6-v2} FAISS retrieval via reciprocal-rank fusion; typed-graph candidates supplement otherwise unfilled result slots. Retrieved evidence conditions a locally served Qwen2.5-1.5B-Instruct model with a LoRA adapter; citation-based support checks reject unsupported claims. If local evidence is insufficient, scholarly search supplies query-specific evidence; new records remain pending human review, with explicit states separating discovery from corpus publication. Script-aware translation, browser speech input, and local/browser speech output support multilingual access. The current corpus contains 262 source documents, 17,730 knowledge units, and 4,340 retained QA pairs, and the persisted index contains 5,926 pipeline-validated records. Retrieval on 300 held-out cases achieved Recall@5=0.2267, MRR=0.1385, and document-hit@5=0.4133. In a separate 36-request API evaluation, the system matched automatic expected-answerability labels on all requests. SAWVIAL's contribution is an integrated, traceable retrieval-to-answer workflow.
+\end{abstract}
+
+\begin{keywords}
+Agricultural question answering, evidence grounding, multilingual interface, retrieval-augmented generation, soil management, water management.
+\end{keywords}
+
+\titlepgskip=-21pt
+\maketitle
+\pagestyle{headings}
+
+
+\section{Introduction}
+\label{sec:introduction}
+Farmers and practitioners need reliable, crop-appropriate soil- and water-management advice, yet supporting research and guidance is dispersed~\cite{fao,fao2021,icar}. Soil Health Card results still require contextual interpretation~\cite{soilcard}. Indian-language translation addresses language access~\cite{gala2023}, while hallucination studies document plausible but unsupported language-model outputs~\cite{huang2025}.
+
+Retrieval-augmented generation (RAG) combines external retrieval with language generation~\cite{lewis2020}. Dense passage retrieval supports learned semantic matching \cite{karpukhin2020}, while TF--IDF and sentence embeddings offer complementary lexical and semantic representations \cite{salton1988,sbert2019}. Reciprocal-rank fusion combines ranked lists, and graph-based retrieval research uses entity relations to organize evidence \cite{rrf2009,edge2024}. RAG evaluation examines retrieval relevance, faithfulness, and answer relevance \cite{es2024}. Instruction models such as Qwen2.5 can be adapted with parameter-efficient methods including LoRA and QLoRA \cite{qwen2024,hu2022,dettmers2023}.
+
+Agricultural systems address different parts of the problem. AgAsk provides a farmer-question retrieval collection, AgXQA is an extension QA benchmark, and CottonBot describes a crop-focused farming and irrigation assistant \cite{koopman2024,kpodo2024,cottonbot2025}. The research focus here is the integration of contextual retrieval, evidence-grounded generation, scholarly fallback, and explicit evidence review in one soil- and water-management workflow.
+
+Agricultural recommendations depend on interacting soil, water, crop, and environmental conditions: soil texture, organic matter, infiltration, drainage, and salinity affect management, while rainfall, water availability, crop stage, and local climate shape irrigation needs \cite{fao2021,fao,soilcard}. Amrita-affiliated studies address machine-learning-based smart irrigation and IoT irrigation with crop recommendation and soil classification \cite{akshay2020,boopathy2026}. These contexts motivate retrieval that combines textual similarity with crop, aspect, and source conditions \cite{koopman2024,es2024}.
+
+SAWVIAL treats this as a system-integration and evidence-governance problem: structured agronomic units support crop- and aspect-aware hybrid retrieval and evidence-conditioned generation with a locally served Qwen2.5 model adapted using LoRA \cite{qwen2024,hu2022}. When local evidence is insufficient, OpenAlex and Crossref support scholarly discovery, and newly found records enter the answerable corpus through a pending-review workflow \cite{openalex2022,crossref,simmhan2005,amershi2019}. The system also provides multilingual text and speech paths \cite{nllb2022,webspeech}.
+
+\subsection{Contributions}
+\label{subsec:contributions}
+The principal contributions documented in the current implementation are:
+\begin{enumerate}
+\item An explicit, auditable review-state model (\texttt{validated}, \texttt{verified}, \texttt{needs\_review}, \texttt{evidence\_only}, \texttt{pending\_review}, \texttt{rejected}) attached to every knowledge unit, so that automated validation is never conflated with human-reviewed approval in what the system presents as answerable.
+\item An architectural separation between scholarly discovery (via OpenAlex and Crossref) and trusted evidence acquisition, under which newly discovered material is staged as \texttt{pending\_review} rather than silently promoted into the answerable corpus.
+\item A cohort-specific audit trail for QA curation: the October audit records 2,779 hard failures among 6,563 candidates (42.34\%); the report distinguishes this matched historical cohort from the current 4,340-pair QA file.
+\item A modular FastAPI application connecting a browser interface to retrieval, model inference, research, and speech workflows.
+\item A structured knowledge-unit representation with source provenance, agricultural context, evidence, recommendations, and the validation status above.
+\item A local-first retrieval workflow combining persisted TF--IDF, dense FAISS and typed-graph candidate signals with crop, topic, and question-aspect filtering.
+\item A local Qwen2.5-1.5B-Instruct generation model configured with a PEFT LoRA adapter, together with browser-based speech input and hybrid speech output.
+\end{enumerate}
+
+The remainder of this paper is organized as follows. Section~\hyperref[sec:related-work]{\ref*{sec:related-work}} reviews prior research. Section~\hyperref[sec:methodology]{\ref*{sec:methodology}} describes the implemented knowledge pipeline, model adaptation, query processing, evidence verification, research review, and multilingual interaction. Section~\hyperref[sec:dataset-description]{\ref*{sec:dataset-description}} reports corpus composition and metadata; Section~\hyperref[sec:experimental-setup]{\ref*{sec:experimental-setup}} presents implementation and experimental setup; Section~\hyperref[sec:results-discussion]{\ref*{sec:results-discussion}} reports results and discusses their limits; Section~\hyperref[sec:future-work]{\ref*{sec:future-work}} outlines future work; and Section~\hyperref[sec:conclusion]{\ref*{sec:conclusion}} concludes the paper. Appendix~\hyperref[app:knowledge-unit-data-contract]{\ref*{app:knowledge-unit-data-contract}} presents the knowledge-unit data contract and provenance checklist, Appendix~\hyperref[app:evaluation-rubric-scenarios]{\ref*{app:evaluation-rubric-scenarios}} provides the evaluation rubric and representative scenarios, and Appendix~\hyperref[app:release-reproducibility-checklist]{\ref*{app:release-reproducibility-checklist}} presents the release reproducibility checklist.
+
+\section{Related Work}
+\label{sec:related-work}
+Prior agricultural systems span farmer assistance, scholarly-document retrieval and question answering, language-model-based advisory, and sensor-driven decision support. These studies cover different users, tasks, datasets, and evaluation strategies. Table~\ref{tab:prior} summarizes their documented study focus.
+
+Jain et al.'s FarmChat is a Hindi speech-based smartphone agent for rural farmers, studied for potato farming \cite{farmchat2018}. Its knowledge base draws on Kisan Call Center logs and formative work with 14 farmers and two experts \cite{farmchat2018}. Google speech transcription and translation, IBM Watson intent and dialogue handling, domain-specific retrieval, and spoken Hindi responses power two interfaces, one adding text and images \cite{farmchat2018}. A study with 34 farmers near Ranchi compared audio-only and audio-plus-text across 626 inputs: all illiterate participants preferred audio-only, while literacy and digital experience shaped other preferences. Wizard corrections affected 36.3\% of speech inputs \cite{farmchat2018}. Participants valued precise, localized responses, and the study documented their interaction with microphone timing and conversational expectations. FarmChat informs voice-access design for a potato-farming knowledge base \cite{farmchat2018}.
+
+Alimkar et al.'s Kisan Mitra is an Android assistant for Indian farmers, with English, Hindi, and Marathi interaction \cite{kisanmitra2022}. It covers practices, inputs, soil, schemes, weather, and markets; an online FAQ-style Q\&A set is processed with NLTK and ChatterBot \cite{kisanmitra2022}. The paper also describes speech input, live data, web search for unanswered questions, and expert forwarding \cite{kisanmitra2022}. Together, FarmChat and Kisan Mitra illustrate voice-interface user research and multilingual FAQ-based feature design \cite{farmchat2018,kisanmitra2022}.
+
+AgAsk targets matching farmers' questions to scientific-document evidence \cite{koopman2024}. Its test collection contains 210 topics, 86,846 documents, and over 9.4 million passages with graded judgments from agricultural scientists \cite{koopman2024}. Comparisons of BM25/BM25-RM3 with monoBERT and TILDEv2 show neural gains on nDCG@5, BM25 competitiveness on Success@100, and a speed/quality trade-off between neural rankers \cite{koopman2024}. The authors describe a Telegram prototype and early-stage production deployment, contributing evidence on scientific-document retrieval for agricultural questions.
+
+Complementary agricultural text processing is addressed by Veena et al.'s AGRONER, an unsupervised agricultural named-entity recognition method based on a weighted distributional semantic model \cite{agroner2023}. It contributes domain-specific entity extraction, a task distinct from farmer-facing question answering and advisory.
+
+Kpodo et al.'s AgXQA provides an Agricultural Extension extractive-QA benchmark and the companion AgRoBERTa model \cite{kpodo2024}. The authors report 55.15\% exact match, 78.89\% F1, and high agreement under a custom human-evaluation metric \cite{kpodo2024}. AgXQA complements AgAsk's passage-retrieval evaluation by measuring extractive answer generation as a distinct stage.
+
+Zhao et al.'s ChatAgri explores GPT-3.5 prompts (and GPT-4) for cross-linguistic agricultural text classification \cite{zhao2023}. Across five English, French, and Chinese datasets, including plant-health bulletins and Chinese agricultural news as well as food-review and disaster-text tasks, it is compared with traditional ML and fine-tuned or prompt-tuned language models \cite{zhao2023}. The authors introduce Agri-News-Chinese, approximately 60,000 short agricultural texts, and use French plant-health bulletins to test cross-linguistic performance. Results are dataset-dependent, with stronger results on French and Chinese than English \cite{zhao2023}. The study contributes evidence on multilingual agricultural text classification.
+
+Abhishek et al. describe AgriTalk as a multilingual farming chatbot, providing an example of multilingual agricultural interaction \cite{agritalk2025}.
+
+Singh et al.'s Farmer.Chat is a generative-AI extension service using RAG over structured and unstructured sources, localized knowledge, and multilingual, multimodal responses \cite{farmerchat2024}. The paper reports deployments in four countries, six languages, and over 40 crops; its detailed evaluation focuses on Kenya, where the authors describe 8,805 users across seven counties and include extension agents, lead farmers, farmers, and agripreneurs \cite{farmerchat2024}. Across deployments, authors report 15,000+ farmers, 300,000 queries, and over 75\% successfully answered, alongside qualitative research with 300+ users on usability, trust, and agency \cite{farmerchat2024}. These results provide a service-scale perspective alongside retrieval and benchmark studies.
+
+Kandamali et al. present CottonBot as a cotton-farming and irrigation assistant that combines LLM--RAG with agentic AI tools \cite{cottonbot2025}.
+
+Kavin Kumar et al.'s AgriGPT combines multilingual speech/text translation, a soil- and climate-based Random Forest crop recommender, a DistilBERT symptom-based disease predictor, and a fuzzy-logic market advisor in a Streamlit interface \cite{kavinkumar2025}. The authors report crop-recommendation and disease-prediction accuracies of 94.6\% and 91.7\%, respectively \cite{kavinkumar2025}. The study describes several agricultural advisory functions and their corresponding prediction results.
+
+Dofitas et al.'s IEEE Access study addresses agricultural query resolution with a weighted-voting ensemble of Meta-LLaMA 3.1, Agricultural-BERT, and BERT-based-uncased \cite{dofitas2025}. The authors report 93\% accuracy, a BLEU score of 53.8, and ROUGE-1, ROUGE-2, and ROUGE-L scores of 0.70, 0.55, and 0.61, respectively \cite{dofitas2025}. The study contributes model-output measures for agricultural query resolution.
+
+Sensor-oriented decision-support work forms a complementary strand. Akshay and Ramesh study machine-learning-based smart irrigation from predefined data \cite{akshay2020}, while Swetha et al. describe an IoT-based crop water-management system using conventional machine-learning techniques \cite{swetha2021}. Boopathy et al. combine IoT sensing with MobileNetV2, CNN, and machine-learning components for crop recommendation, soil classification, and disease detection \cite{boopathy2026}. Unlike document-retrieval and conversational systems, these approaches center on structured sensor or crop inputs and predictive or classification outputs. This distinction is relevant to soil and water advisory: sensor models characterize field conditions, whereas retrieval-based systems can surface agronomic explanations and source passages. The approaches are complementary, but their evaluation targets differ: prediction quality, retrieval relevance, and evidence-supported answer quality measure separate stages.
+
+Evaluation targets also vary across farmer-facing research. AgAsk assesses passage-ranking quality against topic-level relevance judgments \cite{koopman2024}, AgXQA reports extractive-answer metrics \cite{kpodo2024}, and Farmer.Chat describes deployment reach alongside user-centered findings \cite{farmerchat2024}. These measures address different tasks and should not be treated as a shared scale for advisory quality. Accordingly, SAWVIAL reports retrieval performance, API answerability, evidence checks, and latency as separate dimensions.
+
+\begin{table*}[!t]
+\caption{Prior work on agriculture large language model.}
+\label{tab:prior}
+\centering
+\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}p{0.07\textwidth}p{0.06\textwidth}p{0.34\textwidth}p{0.48\textwidth}}
+\hline
+\textbf{References} & \textbf{Year} & \textbf{Models} & \textbf{Reported study focus}\\
+\hline
+\cite{koopman2024} & 2024 & BM25, BM25-RM3, monoBERT, TILDEv2 & Passage retrieval for scientific-document question answering\\ \hline
+\cite{kpodo2024} & 2024 & AgRoBERTa; extractive QA benchmark & Extractive agricultural question answering\\ \hline
+\cite{cottonbot2025} & 2025 & LLM--RAG; agentic AI tools & Cotton-farming and irrigation advisory\\ \hline
+\cite{akshay2020} & 2020 & ML-based irrigation prediction & Irrigation prediction from predefined data\\ \hline
+\cite{boopathy2026} & 2026 & IoT sensors, MobileNetV2, CNN, ML models & Sensing, classification, and crop recommendation\\ \hline
+\cite{kavinkumar2025} & 2025 & Random Forest, DistilBERT, fuzzy logic & Crop, disease, and market advisory components\\ \hline
+\cite{zhao2023} & 2023 & ChatGPT/GPT-3.5 and GPT-4 prompting & Cross-linguistic agricultural text classification\\ \hline
+\cite{agritalk2025} & 2025 & Multilingual farming chatbot & Multilingual agricultural interaction\\ \hline
+\cite{kisanmitra2022} & 2022 & ChatterBot, NLTK, FAQ-based Q\&A & FAQ-based farmer question answering\\ \hline
+\cite{farmerchat2024} & 2024 & RAG over structured and unstructured sources & Conversational agricultural advisory\\ \hline
+\cite{agroner2023} & 2023 & Unsupervised weighted distributional semantic model & Agricultural entity extraction\\ \hline
+\cite{farmchat2018} & 2018 & Google speech/translation, IBM Watson, knowledge-base retrieval & Speech- and translation-assisted farmer interaction\\ \hline
+\cite{swetha2021} & 2021 & KNN, Random Forest, Decision Tree, SVM; IoT sensors & Sensor-based crop classification and irrigation\\ \hline
+\cite{dofitas2025} & 2025 & Weighted ensemble: Meta-LLaMA 3.1, Agricultural-BERT, BERT-base-uncased & Ensemble-based agricultural query resolution\\
+\hline
+\end{tabular*}
+\endgroup
+\end{table*}
+
+\FloatBarrier
+\section{Methodology}
+\label{sec:methodology}
+
+This section presents SAWVIAL's methodology for a research-grounded soil- and water-management assistant. It begins with system design, then follows research documents through source processing, knowledge-unit construction, validation, canonical dataset assembly, and index construction. It traces farmer queries through interpretation, hybrid retrieval, evidence assessment, scholarly fallback, answer generation, and verification. It also describes the separate research-review and model-adaptation lifecycles, followed by multilingual text and speech interaction. This sequence is organizational: offline construction, training, live requests, and human review remain distinct. The detailed subsections describe each implemented stage and distinguish established methods from SAWVIAL-specific implementation choices.
+
+\subsection{Overall Design}
+\label{subsec:methodology-overview}
+SAWVIAL is organized into four interconnected but separately executed lifecycles: offline knowledge construction, offline model adaptation, online farmer-query processing, and scholarly discovery with human review. They are separated because ingestion and training modify versioned artifacts, while live requests use the currently loaded corpus, index, and model. The lifecycles exchange canonical records, source and unit identifiers, rebuilt indexes, and versioned adapter files while preserving evidence provenance and review status.
+
+Offline construction parses research documents into structured, provenance-bearing units with source evidence, metadata, and context. Validation states remain in the canonical dataset; the answerability policy controls which records feed separately built lexical, dense, and typed-graph indexes.
+
+\newpage
+The canonical dataset also supplies eligible evidence-context examples for supervised adaptation of the pretrained Qwen2.5 model. LoRA trains a low-rank adapter, packaged and loaded beside the base model at startup; this offline process never occurs during a farmer request. For live queries, the browser sends typed or browser-recognized speech to FastAPI. Language handling and query understanding route the request to persisted indexes; evidence sufficiency is assessed before generation, and claims and source identifiers are checked against retrieved passages. When enabled by policy, OpenAlex, Crossref, or configured sources supply research candidates. These may support the current response but remain pending until human review; only verified publication updates canonical data and triggers index rebuilding. The browser returns translated text and optional local or browser speech. Figure~\ref{fig:overview} illustrates the implemented architecture across these four lifecycles. Algorithm~\ref{alg:sawvial-workflow} summarizes the complete system, while Algorithm~\ref{alg:lora-training} details offline adapter training. The stages that follow are an explanatory organization, not a single sequential live transaction.
+
+\begin{algorithm}[!t]
+\caption{End-to-end SAWVIAL system workflow}
+\label{alg:sawvial-workflow}
+\small
+\begin{algorithmic}[1]
+\REQUIRE Source PDFs, farmer request and policy, base model, human reviewer
+\ENSURE Evidence-grounded response, pending research records, refreshed indexes, saved adapter
+\STATE \textbf{Offline knowledge construction}
+\FOR{each source PDF}
+  \STATE Extract and structure text, tables, and metadata; OCR is optional
+  \STATE Chunk and annotate evidence; create eligible QA pairs, flag instructions, validate, and retain provenance/status
+\ENDFOR
+\STATE Deduplicate, assign IDs, and persist canonical data; build eligible TF--IDF, sentence-embedding FAISS, and typed-graph indexes
+\STATE \textbf{Separate model lifecycle:} prepare/split evidence examples, train Qwen2.5 LoRA, and save adapter/tokenizer
+\STATE \textbf{Startup:} load indexes and base model, attach adapter if compatible, and load optional NLLB
+\WHILE{the service is running}
+  \STATE Receive request; detect/translate language, normalize query, and identify crop, aspect, and context
+  \STATE Retrieve up to 200 lexical/dense candidates; fuse with RRF and fill remaining slots from the graph
+  \STATE Filter eligibility, crop/aspect, overlap, bibliography, and traceability; assess sufficiency
+  \IF{policy is \texttt{always} or (\texttt{auto} and local evidence is insufficient)}
+    \STATE Discover and safely acquire research; process units as \texttt{pending\_review}
+    \STATE Add eligible discoveries to current evidence and reassess sufficiency
+  \ENDIF
+  \IF{sufficient evidence is available}
+    \STATE Generate with Qwen2.5 from the question, context, passages, and source IDs
+    \STATE Verify cited IDs, lexical support, numeric values, and configured claims
+    \IF{verification fails}
+      \STATE Retry once; use evidence-limited fallback or abstain if still unsupported
+    \ENDIF
+  \ELSE
+    \STATE Return clarification or insufficient-evidence response
+  \ENDIF
+  \STATE Translate when supported; return text, provenance, and optional speech
+\ENDWHILE
+\STATE \textbf{Independent human review and publication}
+\FOR{each pending unit}
+  \STATE Reviewer verifies or rejects the unit
+  \IF{verified}
+    \STATE Transactionally update canonical data/index; publish on success or roll back
+  \ENDIF
+\ENDFOR
+\STATE Load refreshed index before publication affects later requests
+\end{algorithmic}
+\normalsize
+\end{algorithm}
+\FloatBarrier
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{docs/assets/sawvial-system-workflow-infographic.png}
+\caption{SAWVIAL system workflow, showing offline knowledge construction, live query processing, scholarly fallback and review, user interaction, and separate LoRA adaptation.}
+\label{fig:overview}
+\end{figure*}
+
+\subsection{Source Processing}
+\label{subsec:source-processing}
+The offline builder recursively collects PDF files and extracts text, page blocks, and tables. OCR is configurable and disabled by default. After parsing, the pipeline extracts available bibliographic metadata and organizes the text into document structure. Values absent from the source remain unavailable in the record. The ingestion report records extraction status and warnings, and candidate knowledge units are generated from extracted text.
+
+\subsection{Knowledge-Unit Construction}
+\label{subsec:knowledge-unit-construction}
+The structured text is divided into sentence-aware candidate chunks. The current chunking configuration uses a minimum of 80 characters, a target of 700, and a maximum of 1,600 characters.
+For each candidate, the builder records the evidence text, source document, page and section when available, and derives context, scientific concepts, structured numeric facts, topic classification, and an importance score. A knowledge unit combines these annotations with its evidence and provenance; a generated QA pair is attached only when the chunk exceeds the configured review-importance threshold and has a classified domain. Unit text is checked for possible instruction-like content and flagged for review rather than treated as executable instructions. Online research uses this same processing path but forces its records to \texttt{pending\_review}.
+
+\subsection{Validation and Index Construction}
+\label{subsec:validation-index-construction}
+The builder deduplicates document records and knowledge units, assigns deterministic unit identifiers after deduplication, and validates every retained unit. Validation status is stored separately from source metadata. The canonical outputs include document and knowledge-unit JSONL files, QA data, validation and ingestion reports, corpus statistics, build metadata, and the domain taxonomy. Index construction is a separate offline step over records admitted by the answerability policy. This sequence preserves lineage from source document to unit and index record, while keeping automated checks distinct from human verification~\cite{simmhan2005,amershi2019}.
+
+\noindent Structured facts retain parser-recognized parameters, magnitudes, and units alongside the source passage and its surrounding document context.
+
+\subsection{Query Understanding and Hybrid Retrieval}
+\label{subsec:query-processing-retrieval}
+A request carries the question, selected crop when present, answer-language choice, conversation history, and research policy. The backend detects input language from script or an explicit hint, translates supported non-English input to English, normalizes common spelling variants, and applies rule-based question understanding. The query plan identifies explicit crops, agricultural aspect or problem terms, and follow-up context; it can also request missing context rather than infer an unprovided soil or field condition. A selected crop constrains retrieval, and an explicit mismatch is returned for correction rather than silently changing the selected crop.
+
+Query expansion is deterministic: the normalizer corrects configured common misspellings, while the retriever adds agricultural synonyms and terminology for abbreviations such as NPK, SOC, and water-use efficiency. Follow-up requests are anchored to the prior agricultural question when that context is present. The query workflow can request farm measurements or context from the user.
+
+The persisted index contains a unigram/bigram TF--IDF vectorizer~\cite{salton1988}, a dense FAISS index~\cite{faiss2021} using 384-dimensional \texttt{all-MiniLM-L6-v2} sentence embeddings~\cite{sbert2019}, and a typed graph. Lexical and dense rankers each return up to 200 candidates. Their ranked lists are combined with reciprocal-rank fusion~\cite{rrf2009}:
+\begin{equation}
+\operatorname{RRF}(d)=\sum_{s\in\{\mathrm{lex},\mathrm{dense}\}}\frac{1}{60+\operatorname{rank}_{s}(d)},
+\label{eq:rrf}
+\end{equation}
+where a missing rank contributes zero. After lexical/dense fusion, graph candidates supplement otherwise unused result slots. The implementation is a hybrid candidate retriever.
+
+Before evidence is returned, the pipeline applies status eligibility, crop-specific checks, query-term overlap, bibliography exclusion, and question-aspect filtering. It retains source identifiers and available title, year, DOI, page, and section metadata, and applies the API's source-traceability check.
+
+\subsection{Evidence Assessment and Scholarly Research Fallback}
+\label{subsec:evidence-assessment-research-fallback}
+The API assesses whether local passages match the interpreted question, crop, and requested aspect. Local evidence is considered sufficient only when eligible passages remain, the required crop and aspect are represented, the top score meets the configured minimum retrieval score, and the question-relevance assessment passes. Otherwise, the request can abstain, ask for clarification, or use the scholarly path described below. This gate applies the configured software policy to evidence sufficiency before generation.
+
+The active API exposes research policies \texttt{always}, \texttt{auto}, and \texttt{never}; its request default is \texttt{always}, while \texttt{auto} attempts online research when local evidence is insufficient. The research component discovers candidate works through OpenAlex, Crossref, and configured official-source feeds~\cite{openalex2022,crossref}. Discovery is followed by separate evidence acquisition: allowed PDF, HTML, and text content is fetched subject to configured trust tiers, final-URL checks, robots rules, host throttling, and size/time limits. Paywalls are not bypassed. Readable content is processed through the same document pipeline, while bibliographic-only results are not treated as sufficient evidence. Collected units enter a research store with \texttt{pending\_review} status.
+
+\subsection{Answer Generation and Verification}
+\label{subsec:grounded-generation-verification}
+For answer generation, the application places the question, eligible passages, source IDs, and relevant conversation context in a structured prompt and invokes the locally loaded model. The default generation path is deterministic decoding. The model is asked to cite supplied evidence. The grounding module splits generated text into sentences and claims, checks cited IDs against the supplied passages, and applies lexical-support, numeric-value, and configured absolute-claim checks. Unsupported sentences are removed, and answer completeness is assessed with rule-based question facets.
+
+\noindent If the first answer is unsupported, incomplete, or contains invalid citations, the service makes one controlled retry with feedback. It then tries applicable evidence-limited or extractive fallbacks; if no complete supported response is available, it returns an insufficient-evidence or clarification response. The service also compares retrieved passages for differing values and includes provenance, evidence origin, and verification status in its response.
+
+\subsection{Research Review and Verified Publication}
+\label{subsec:scholarly-discovery-review}
+A pending source may be ranked and used for the current response, but it remains identified as unreviewed and is not silently inserted into the canonical answerable dataset. Human review can verify or reject candidate units. Publication merges verified records into the canonical dataset and rebuilds the index transactionally; a failed merge or index build is rolled back, and records are not marked published prematurely. The running service must load the refreshed index before those changes affect later requests.
+
+\subsection{LoRA-Based Model Adaptation}
+\label{subsec:lora-training-procedure}
+The adaptation data preparation script selects usable evidence-bearing units, quality-checks QA answers, and creates chat-formatted examples from QA pairs and source-explicit recommendations. Each answer is accompanied by its evidence and citation identifier. Training examples may include zero to two same-domain distractor passages from other documents; sampled refusal examples use distractors from other domains. The script caps examples at 60 per document and 8,000 overall, uses seed 42, and assigns whole source documents to train or validation using a 5\% hash threshold. The saved split contains 3,590 training examples from 237 documents and 320 validation examples from 18 documents. The trainer masks prompt tokens in the labels, so the causal-language-model loss is computed on answer tokens:
+\begin{equation}
+\mathcal{L}_{\mathrm{SFT}}=-\sum_{t\in\mathcal{A}}\log p_{\theta}(y_t\mid x,y_{<t}),
+\label{eq:sft-loss}
+\end{equation}
+where $\mathcal{A}$ denotes answer-token positions and $x$ includes the instruction, question, and retrieved-style context.
+
+The trained adapter is attached to the pretrained Qwen2.5-1.5B-Instruct model rather than replacing retrieval~\cite{qwen2024}. The saved configuration uses LoRA rank 16, alpha 32, dropout 0.05, and the linear projection layers~\cite{hu2022}. For a frozen weight matrix, the low-rank update is:
+\begin{equation}
+W=W_0+\frac{\alpha}{r}BA,
+\label{eq:lora}
+\end{equation}
+where $A$ and $B$ are trainable low-rank matrices. The recorded training run uses four-bit NF4 with double quantization~\cite{dettmers2023}, a learning rate of $2\times10^{-4}$, two epochs, micro-batches of two with gradient accumulation of eight, a cosine schedule, and a 2,048-token limit. The resulting adapter is saved separately and loaded by the application at startup; it is not retrained on live farmer questions.
+
+\begin{algorithm}[!t]
+\caption{SAWVIAL LoRA adapter training}
+\label{alg:lora-training}
+\begin{algorithmic}[1]
+\REQUIRE Knowledge-unit corpus, Qwen2.5-1.5B-Instruct, seed 42
+\ENSURE Saved LoRA adapter and tokenizer
+\STATE \textbf{Begin}
+\STATE Select usable evidence-bearing units and quality-checked QA pairs
+\STATE Create QA and explicit-recommendation examples with 0--2 same-domain distractors
+\STATE Sample unsupported-context refusals using the configured 0.05 probability
+\STATE Shuffle examples; enforce 60 per-document and 8,000 total limits
+\STATE Split by document hash; hold out documents for validation
+\STATE Tokenize chat prompts and answers; mask prompt labels with $-100$
+\STATE Load the base model in NF4 four-bit mode and apply rank-16 LoRA to linear layers
+\FOR{each of two training epochs}
+  \STATE Minimize answer-token cross-entropy; accumulate gradients over eight micro-batches
+  \STATE Evaluate and save checkpoints every 200 update steps
+\ENDFOR
+\STATE Save the adapter, tokenizer, and training metadata
+\STATE \textbf{End}
+\end{algorithmic}
+\end{algorithm}
+\FloatBarrier
+
+\subsection{Multilingual Text and Speech Interaction}
+\label{subsec:multilingual-interface}
+The backend uses NLLB-200 distilled 600M for supported input and output translation~\cite{nllb2022}. Script-aware language handling routes supported non-English text to English for retrieval and generation, then translates the answer when possible. The current detector routes Latin-script romanization as English. The browser uses the Web Speech API for speech recognition~\cite{webspeech}. Audio output can use the local speech endpoint or the browser's \texttt{speechSynthesis} fallback.
+
+\clearpage
+\section{Dataset Description}
+\label{sec:dataset-description}
+The SAWVIAL dataset has been published on IEEE DataPort~\cite{sawvialdataport2026}. The deposited record describes a release containing 186 source papers, 15,764 knowledge units, and 6,563 QA pairs. The current checked repository snapshot analyzed here is distinct and contains 262 source-document records, 17,730 knowledge units, and 4,340 retained QA pairs; these counts describe separate snapshots. By repository source-folder organization, 84 PDFs are under soil topics, 59 under water topics, 45 under soil-and-water-conservation topics, and 74 under ten crop-specific folders. All 262 document records carry the \texttt{research\_paper} tag in the current snapshot.
+
+\subsection{Corpus Collection and Construction}
+\label{subsec:dataset-construction}
+The current build starts from research PDFs staged in the repository's topical \texttt{papers/} folders. The builder recursively enumerates these local files; scholarly search and paper acquisition are performed separately from the corpus build. A separate 100-entry topical source manifest accompanies the 262-file corpus and provides its own topic organization. The dataset description reports the source-folder organization and the recorded processing provenance.
+
+For each PDF, the pipeline extracts page-level text blocks and plausible tables, reads embedded PDF metadata, and records extraction status. OCR is disabled in the documented build configuration. Title, author, year, and DOI fields are inferred from available PDF metadata or first-page text using heuristics; missing values remain unavailable. In this snapshot, author, year, and DOI are populated for 136, 233, and 108 records, respectively, while journal, publisher, and URL fields are unpopulated. Filename, source path, and available page/section information are recorded as provenance fields~\cite{simmhan2005}.
+
+The document pipeline structures text into sections and paragraphs, chunks it using a minimum of 80, target of 700, and maximum of 1,600 characters, and derives topic labels, context, scientific concepts, structured numeric facts, and importance scores. It generates QA pairs for chunks meeting the configured importance threshold and assigned-domain requirement. Documents and units are deduplicated before unit IDs are assigned. Automated validation records a status for every retained unit; this snapshot contains zero units marked \texttt{verified}. Algorithm~\ref{alg:dataset-construction} summarizes these stages and distinguishes canonical dataset construction from the separately built retrieval index.
+
+\begin{algorithm}[!t]
+\caption{SAWVIAL dataset construction}
+\label{alg:dataset-construction}
+\begin{algorithmic}[1]
+\REQUIRE Topic-organized local PDFs, domain taxonomy, build and validation settings
+\ENSURE Canonical document, knowledge-unit, and QA records with processing reports
+\STATE Recursively enumerate PDF files under the configured input directory
+\FOR{each PDF}
+  \STATE Extract page text, text blocks, tables, and available PDF metadata; record warnings
+  \STATE Optionally OCR low-text pages when OCR is enabled; retain extraction status
+  \IF{usable text is available}
+    \STATE Infer available bibliographic fields and preserve filename, source path, and document provenance
+    \STATE Detect document structure, clean text, and form sentence-aware chunks (80/700/1,600-character limits)
+    \FOR{each candidate chunk}
+      \STATE Derive context, concepts, numeric facts, taxonomy labels, and importance
+      \STATE Create a provenance-bearing knowledge unit with its page and section when available
+      \IF{importance meets the QA threshold and a primary domain is assigned}
+        \STATE Generate evidence-linked QA pair(s)
+      \ENDIF
+      \STATE Flag instruction-like content for review
+    \ENDFOR
+  \ENDIF
+  \STATE Record per-document extraction status, warnings, and candidate-unit count
+\ENDFOR
+\STATE Deduplicate documents and knowledge units; assign unit IDs after deduplication
+\STATE Validate units, retain their status and reasons, and compute corpus statistics
+\STATE Write canonical records, QA data, taxonomy, build metadata, and validation/ingestion reports
+\STATE Separately build or rebuild the retrieval index from records admitted by the answerability policy
+\end{algorithmic}
+\end{algorithm}
+\FloatBarrier
+
+The unit states are 6,732 \texttt{validated}, 6,802 \texttt{evidence\_only}, and 4,196 \texttt{needs\_review}; the snapshot contains zero units marked \texttt{verified}. The persisted index contains 5,926 records, all marked \texttt{validated}, reflecting the current index eligibility and build state. A historical matched QA audit separately reports 2,779 rejected candidates among 6,563 (42.34\%); this historical audit cohort is reported separately from the DataPort release's 6,563 QA pairs.
+
+The taxonomy's primary-domain counts are 5,442 soil-management units, 4,412 water-management units, 1,074 soil-and-water-conservation units, and 6,802 units without an assigned primary domain. These are software labels in the current corpus. A knowledge unit can preserve a passage without a generated QA pair, while a QA pair is a derived retrieval aid. The reported counts refer to the current checked JSONL artifacts.
+
+Each unit carries evidence, source and document identifiers, topic and context labels, and available page or section metadata. Structured numeric facts and QA pairs are derivative fields generated by the corpus pipeline.
+
+\begin{table}[!t]
+\caption{Current Corpus Composition and Metadata}
+\label{tab:dataset}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{0.63\columnwidth}p{0.29\columnwidth}}
+\hline
+\textbf{Measure} & \textbf{Value}\\
+\hline
+Source PDFs (soil / water / conservation / crop-specific) & 84 / 59 / 45 / 74\\
+Source documents / knowledge units / QA pairs & 262 / 17,730 / 4,340\\
+Metadata populated (authors / year / DOI) & 136 / 233 / 108\\
+Journal / publisher / URL fields populated & 0 / 0 / 0\\
+Units (validated / evidence-only / needs-review) & 6,732 / 6,802 / 4,196\\
+Verified units / indexed validated units & 0 / 5,926\\
+Historical QA audit rejected / candidates & 2,779 / 6,563\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar, width=\columnwidth, height=4.8cm, ymin=0, ymax=8000,
+ symbolic x coords={Validated,Evidence-only,Needs-review,Verified}, xtick=data,
+ ylabel={Knowledge units}, nodes near coords, nodes near coords style={font=\scriptsize},
+ x tick label style={font=\scriptsize, rotate=25, anchor=east}, ymajorgrids=true, bar width=12pt]
+\addplot[fill=teal!55] coordinates {(Validated,6732) (Evidence-only,6802) (Needs-review,4196) (Verified,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Knowledge-unit review states in the current corpus. Automated validation is not human verification.}
+\label{fig:states}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Knowledge-Unit Review States and Permitted Use}
+\label{tab:states}
+\centering
+\footnotesize
+\begin{tabular}{p{0.29\columnwidth}p{0.57\columnwidth}}
+\hline
+\textbf{State} & \textbf{Interpretation in the workflow}\\
+\hline
+validated & Automated checks passed; eligible under default policy.\\
+verified & Human review completed; eligible under default policy.\\
+needs\_review & Incomplete or ambiguous; withheld from default answers.\\
+evidence\_only & Useful for evidence triage; not a direct answer by default.\\
+pending\_review & Newly collected online material awaiting review.\\
+rejected & Failed a hard check or explicitly rejected.\\
+\hline
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\setcounter{section}{5}
+\section{Results and Discussion}
+\label{sec:results-discussion}
+\label{sec:experimental-setup}
+
+\subsection{Environment Setup}
+\label{subsec:experimental-environment}
+The retrieval and API evaluations used the repository's recorded Python runtime and a locally served language model. The corpus build metadata records Python 3.10.10; a separate health snapshot from November 2026 records PyTorch 2.11.0+cu128 and an NVIDIA RTX 4060 Laptop GPU with 8,187 MB total VRAM. The API evaluation artifact confirms that the Qwen2.5-1.5B-Instruct adapter, translator, and dense index were loaded for that run. Table~\ref{tab:environment} distinguishes build metadata from the point-in-time runtime report.
+
+\begin{table}[!t]
+\caption{Recorded Evaluation Environment}
+\label{tab:environment}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.22\columnwidth}p{0.47\columnwidth}p{0.20\columnwidth}}
+\hline
+\textbf{Component} & \textbf{Recorded value} & \textbf{Record}\\
+\hline
+Python & 3.10.10 & Build metadata\\
+PyTorch & 2.11.0+cu128 & Health snapshot\\
+GPU & NVIDIA RTX 4060 Laptop GPU & Health snapshot\\
+Total VRAM & 8,187 MB & Health snapshot\\
+Loaded model & Qwen2.5-1.5B-Instruct with LoRA adapter & API evaluation\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Metrics}
+\label{subsec:evaluation-metrics}
+We report two evaluations separately because they measure different system properties. Retrieval-only evaluation ranks knowledge units for 300 held-out questions and compares them with automatically assigned gold unit identifiers. The API evaluation covers 36 requests and compares the presence of a grounded response with expected answerability labels. Its classification metrics summarize agreement with those labels. The following definitions match the repository's evaluation implementation; standard ranked-retrieval measures follow~\cite{manning2008}.
+
+\subsubsection{Retrieval Evaluation Metrics}
+Let \(N\) be the number of questions, \(G_q\) the gold relevant-unit set for question \(q\), and \(R_q^K\) its top-\(K\) retrieved units. The evaluation uses one gold unit per held-out question. Recall@\(K\) is the fraction of gold units retrieved:
+\begin{equation}
+\operatorname{Recall@K}=\frac{1}{N}\sum_{q=1}^{N}
+\frac{|G_q\cap R_q^K|}{|G_q|}.
+\label{eq:retrieval-recall}
+\end{equation}
+Precision@\(K\), reported as a derived measure, is the fraction of the top-\(K\) results matching a gold unit:
+\begin{equation}
+\operatorname{Precision@K}=\frac{1}{N}\sum_{q=1}^{N}
+\frac{|G_q\cap R_q^K|}{K}.
+\label{eq:retrieval-precision}
+\end{equation}
+For reciprocal rank, \(\mathrm{RR}_q\) is the reciprocal of the one-based rank of the first matching unit among the top ten, or zero if none is returned. Mean reciprocal rank (MRR) averages these reciprocal ranks:
+\begin{equation}
+\operatorname{MRR@10}=\frac{1}{N}\sum_{q=1}^{N}\mathrm{RR}_q.
+\label{eq:retrieval-mrr}
+\end{equation}
+For normalized discounted cumulative gain, \(\operatorname{rel}_{q,i}\) is binary relevance at rank \(i\), and \(\operatorname{IDCG@K}\) is the ideal DCG for the gold set:
+\begin{equation}
+\operatorname{NDCG@K}_q=
+\frac{\displaystyle\sum_{i=1}^{K}
+(2^{\operatorname{rel}_{q,i}}-1)/\log_2(i+1)}
+{\operatorname{IDCG@K}_q}.
+\label{eq:retrieval-ndcg}
+\end{equation}
+The reported NDCG values are means across questions. Let \(d_q\) be the gold source document and \(D_q^K\) the set of source documents represented among the top-\(K\) retrieved units. Document-hit@\(K\) is the proportion of cases with a document match; it is less strict than matching the gold unit. Empty-result rate is the proportion of questions returning no units. Retrieval latency is measured around the local passage-retrieval call and is reported as mean, P50, and P95; it is not end-to-end API latency. For a sample of \(n\) measured durations, let \(\iota(p,n)=\operatorname{round}(p(n-1))+1\) denote the one-based order-statistic index used by the evaluator.
+\begin{align}
+\operatorname{DocumentHit@K}&=\frac{1}{N}\sum_{q=1}^{N}
+\mathbb{1}\{d_q\in D_q^K\},\\
+\operatorname{EmptyRate}&=\frac{1}{N}\sum_{q=1}^{N}
+\mathbb{1}\{|R_q^{10}|=0\},\\
+\bar{t}_{\mathrm{retrieval}}&=\frac{1}{N}\sum_{q=1}^{N}t_q,\\
+P_p&=t_{(\iota(p,N))},\quad p\in\{0.50,0.95\}.
+\label{eq:retrieval-latency}
+\end{align}
+Here \(\mathbb{1}\{\cdot\}\) is the indicator function, \(t_q\) is the measured retrieval duration, and \(t_{(i)}\) is the \(i\)-th sorted duration.
+
+\subsubsection{API Answerability Classification Metrics}
+For the API evaluation, a positive case is expected to be answerable and is predicted positive when the API returns a grounded answer. TP, TN, FP, and FN denote true positives, true negatives, false positives, and false negatives. The following metrics describe agreement with the expected-answerability labels only:
+\begin{align}
+\operatorname{Accuracy}&=\frac{\mathrm{TP}+\mathrm{TN}}
+{\mathrm{TP}+\mathrm{TN}+\mathrm{FP}+\mathrm{FN}},\\
+\operatorname{Precision}&=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},\\
+\operatorname{Recall}&=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\\
+\operatorname{F1}&=\frac{2(\operatorname{Precision})(\operatorname{Recall})}
+{\operatorname{Precision}+\operatorname{Recall}}.
+\label{eq:answerability-metrics}
+\end{align}
+These API answerability metrics summarize agreement with the expected labels across the 36-request set.
+
+\subsubsection{Evidence and Citation Metrics}
+For an answered response \(j\), citation coverage is the fraction of its checked claims marked lexically supported. The reported mean is computed only for answered responses with a nonzero claim denominator:
+\begin{align}
+\operatorname{Coverage}_j&=
+\frac{\text{lexically supported claims}_j}{\text{claims checked}_j},\\
+\operatorname{CitedSourceRatio}_j&=
+\frac{\text{cited returned source entries}_j}{\text{returned source entries}_j}.
+\label{eq:citation-coverage}
+\end{align}
+The reported means average each per-response ratio over eligible answered responses; the coverage denominator must be nonzero, and the source ratio is undefined when no source entries were returned. An invalid-citation count records cited identifiers absent from the supplied evidence; it is reported as a count because the evaluator defines no normalized denominator. The claim-check report separately counts claims marked lexically supported, claims with no citation, and claims with no content terms.
+
+\subsubsection{Response Performance Metrics}
+End-to-end latency is the client-measured API request duration. Its mean, P50, and P95 exclude the first (warm-up) request. Retrieval-, generation-, and grounding-stage means are server-reported timings aggregated over successful responses and are reported separately from end-to-end latency. The separate retrieval-only latency measures local retrieval in isolation. For \(M\) warm requests with client durations \(a_m\), the mean and percentiles are:
+\begin{align}
+\bar{a}&=\frac{1}{M}\sum_{m=1}^{M}a_m,\\
+P_p(a)&=a_{(\iota(p,M))},\quad p\in\{0.50,0.95\},\\
+\bar{t}_s&=\frac{1}{n_s}\sum_{i=1}^{n_s}t_{s,i}.
+\label{eq:api-latency}
+\end{align}
+Here \(t_{s,i}\) is the recorded timing for stage \(s\) on successful response \(i\), and \(n_s\) is the number of such responses containing that timing. The order-statistic convention is the one implemented by the evaluation script.
+
+\subsection{Experimental Results}
+\label{subsec:results}
+The retrieval-only artifact reports 300 held-out cases from an automatic five-percent document-level split, with seed 42 and metric depth ten. The API artifact reports 36 requests: 20 held-out, eight crop-specific, three general, four unsupported-crop, and one out-of-scope case. Its answerability labels comprise 31 answerable and five unanswerable requests. Both reports use automatic labels and lexical checks.
+
+\begin{table}[!t]
+\caption{Retrieval-Only Evaluation on 300 Held-Out Cases}
+\label{tab:retrieval-results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lr}
+\hline
+\textbf{Metric} & \textbf{Value}\\
+\hline
+Recall@1 / @5 / @10 & 0.0733 / 0.2267 / 0.2867\\
+Precision@1 / @5 / @10 (derived) & 0.0733 / 0.0453 / 0.0287\\
+MRR & 0.1385\\
+NDCG@5 / NDCG@10 & 0.1543 / 0.1738\\
+Document-hit@5 / @10 & 0.4133 / 0.4500\\
+Empty-result rate & 0.0333\\
+\hline
+\end{tabular}
+\end{table}
+With one automatically assigned gold unit per case, precision is derived as Recall@\(K\) divided by \(K\).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{docs/assets/results_retrieval.png}
+\caption{Retrieval-unit recall and source-document hit rates from the 300-case held-out evaluation. Document-hit is less strict than matching the gold knowledge-unit ID.}
+\label{fig:retrieval}
+\end{figure}
+
+\begin{table}[!t]
+\caption{API Answerability Classification (36 Requests)}
+\label{tab:api-results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{p{0.58\columnwidth}r}
+\hline
+\textbf{Measure} & \textbf{Value}\\
+\hline
+Expected answerable / unanswerable & 31 / 5\\
+TP / TN / FP / FN & 31 / 5 / 0 / 0\\
+Accuracy / precision / recall / F1 & 1.000 / 1.000 / 1.000 / 1.000\\
+\hline
+\end{tabular}
+\end{table}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{docs/assets/results_answerability.png}
+\caption{API answerability accuracy, precision, recall, and F1 on the 36 automatically labelled requests.}
+\label{fig:answerability}
+\end{figure}
+
+\begin{table}[!t]
+\caption{API Evidence, Citation, and Response Outcomes}
+\label{tab:evidence-results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{p{0.60\columnwidth}r}
+\hline
+\textbf{Measure} & \textbf{Value}\\
+\hline
+Answered rate & 0.8611 (31/36)\\
+Mean citation coverage & 0.502 (30 scored cases)\\
+Mean cited-source ratio & 0.2978 (31 answered cases)\\
+Invalid citations & 0\\
+Lexically supported / no citation / no content terms & 46 / 103 / 1\\
+Supported / partially supported & 8 / 21\\
+Extractive fallback / insufficient evidence & 2 / 4\\
+Not applicable / API errors & 1 / 0\\
+\hline
+\end{tabular}
+\end{table}
+The 150 claim-check outcomes are lexical checks: 46 were marked supported, 103 had no citation, and one had no content terms. The answerability score remains separate from these evidence indicators. The API report records local evidence for 31 requests and no evidence for five. Although automatic research was configured for 32 requests (and disabled for four unsupported-crop cases), no returned response records externally sourced evidence; the artifact therefore supports reporting evidence origin, not asserting that no external lookup was attempted.
+
+\begin{table}[!t]
+\caption{API End-to-End and Stage Latency}
+\label{tab:latency}
+\centering
+\footnotesize
+\begin{tabular}{p{0.58\columnwidth}r}
+\hline
+\textbf{Measure} & \textbf{Time (ms)}\\
+\hline
+End-to-end mean (35 warm requests) & 11,037.4\\
+End-to-end P50 / P95 (warm) & 9,554.4 / 25,070.2\\
+Retrieval-only mean / P50 / P95 & 126.7 / 84.1 / 255.3\\
+API retrieval-stage mean (36 requests) & 57.9\\
+Generation-stage mean (36 requests) & 5,289.1\\
+Grounding-stage mean (36 requests) & 4,855.9\\
+\hline
+\end{tabular}
+\end{table}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{docs/assets/results_latency.png}
+\caption{Mean retrieval, generation, and grounding stage times from the recorded 36-request API run, reported alongside client-measured end-to-end latency.}
+\label{fig:latency}
+\end{figure}
+
+\subsection{Discussion}
+\label{subsec:implementation-demonstrated}
+At rank five, the retriever returned the exact gold knowledge unit for 22.67\% of cases, while at least one unit from the expected source document appeared for 41.33\%. Recall reached 28.67\% at rank ten, and 3.33\% of cases returned no units. These retrieval measures describe the 300 automatically generated held-out cases drawn from 18 held-out documents.
+
+The API produced agreement with automatic answerability labels on all 36 requests. Mean citation coverage was 0.502, and the mean cited-source ratio was 0.2978. The citation check found zero invalid identifiers. Of 150 checked claims, 46 were marked lexically supported, 103 had no citation, and one had no content terms.
+
+The response-status distribution was 21 partially supported, eight supported, two extractive fallbacks, four insufficient-evidence responses, and one not applicable response. No API errors occurred. Returned evidence origins were local or none; the automatic research setting was enabled for most requests.
+
+Client-measured warm end-to-end latency averaged 11.04 s, with P50 9.55 s and P95 25.07 s. Separately reported stage means were 5.29 s for generation, 4.86 s for grounding, and 57.9 ms for API retrieval, aggregated over 36 successful responses. Retrieval-only mean latency was 126.7 ms at depth ten in the separate local evaluation.
+
+The evaluations report retrieval ranking, API answerability, evidence-check, and latency measures. The curated invariants passed 8/8 crop checks, 3/3 general checks, and 4/4 unsupported-query checks.
+
+\subsection{Deployment and Comparison with Related Systems}
+\label{subsec:deployment-comparison-implications}
+SAWVIAL supports a staged research workflow that prioritizes local evidence and keeps newly discovered research visibly unreviewed until publication. Its use alongside expert review, soil testing, local extension advice, and site-specific agronomic assessment can connect research evidence with agricultural practice.
+
+Table~\ref{tab:prior} summarizes studies with distinct tasks, datasets, models, and evaluation approaches, including scientific-document retrieval, agricultural question answering, cotton-farming advisory, and text classification. SAWVIAL's implementation combines explicit unit review states, hybrid local retrieval, and a pending-review research workflow.
+
+
+\section{Future Work}
+\label{sec:future-work}
+Future work will focus on:
+\begin{enumerate}
+\item Ablating lexical, dense, graph-candidate, and context-filter components on an expert-labelled retrieval set.
+\item Expanding expert-reviewed query sets for crop-specific irrigation, soil properties, nutrient management, and water conservation.
+\item Improving context-aware retrieval using validated crop, soil, season, and location metadata.
+\item Evaluating browser speech input against dedicated multilingual ASR models under controlled conditions.
+\item Measuring translation adequacy and agricultural terminology preservation for each supported language.
+\item Expanding human review and audit trails for online research records.
+\item Conducting expert evaluation of factuality, citation support, abstention, and practical usefulness.
+\item Measuring GPU memory, latency, throughput, and concurrency under reproducible deployment conditions.
+\item Conducting a paired base-versus-LoRA evaluation with the same retrieved evidence and decoding settings.
+\end{enumerate}
+
+\section{Conclusion}
+\label{sec:conclusion}
+This paper documents the evaluated SAWVIAL implementation, a soil- and water-management research assistant with a structured corpus, a hybrid retrieval index, a local Qwen2.5-1.5B-Instruct model adapted with LoRA, a scholarly fallback, and language/speech interaction paths. The current raw corpus contains 262 source documents, 17,730 knowledge units, and 4,340 retained QA pairs. A separate historical curation audit records 2,779 rejected candidates among 6,563 (42.34\%). The current corpus contains zero \texttt{verified} knowledge units, while all 5,926 indexed records carry the \texttt{validated} state.
+
+The hybrid index combines TF--IDF, 384-dimensional dense FAISS retrieval, and typed-graph candidate fill. On 300 automatically labelled held-out cases it achieved Recall@5=0.2267, MRR=0.1385, and document-hit@5=0.4133. In a separate 36-request API run, the system matched the expected answerability labels on all requests. Together, these results document the implementation and its behavior under the reported evaluation protocols.
+
+Continued work will extend the evaluation with expert review, controlled retrieval/model ablations, translation and speech quality measurements, resource and concurrency tests, and farmer-centered field studies. SAWVIAL is designed to support research alongside site-specific agronomic expertise.
+
+\appendices
+\section{Knowledge-Unit Data Contract and Provenance Checklist}
+\label{app:knowledge-unit-data-contract}
+This appendix describes a recommended interpretation of the structured records already used by the corpus workflow and makes the data contract explicit for maintainers and reviewers. Missing values should be preserved as missing rather than derived from incomplete text.
+
+A knowledge-unit record should be traceable to a source document and should carry enough context to support retrieval and review. Table~\ref{tab:recordcontract} summarizes the logical fields and the validation questions associated with them. The actual JSON key names may vary across corpus versions; the table describes field semantics rather than imposing a new incompatible schema.
+
+\begin{table*}[!t]
+\caption{Logical Knowledge-Unit Record Contract}
+\label{tab:recordcontract}
+\centering
+\begin{tabular}{p{0.17\textwidth}p{0.42\textwidth}p{0.31\textwidth}}
+\hline
+\textbf{Field group} & \textbf{Purpose} & \textbf{Validation question}\\
+\hline
+Identifier & Stable knowledge-unit identifier and source-document identifier. & Is the identifier unique and resolvable?\\
+Question or topic & Natural-language query form or concise topic label. & Does it represent the evidence without changing its meaning?\\
+Evidence text & Extracted statement, result, or supporting passage. & Is the passage complete enough to preserve conditions and units?\\
+Answer text & Concise response text where the record is answerable. & Is every material claim supported by the evidence?\\
+Source metadata & Title, author/institution, year, DOI/URL, page or section. & Can a reviewer locate the original source?\\
+Domain context & Crop, soil topic, water topic, location, season, and related tags. & Are values explicit in the source or user context?\\
+Validation state & Validated, verified, needs-review, evidence-only, pending-review, or rejected. & Is the status supported by an auditable validation action?\\
+Review metadata & Reviewer, review date, decision, and notes when available. & Is human review distinguished from automated checks?\\
+\hline
+\end{tabular}
+\end{table*}
+
+The provenance chain should be maintained from source document to extracted text, from extracted text to knowledge unit, from knowledge unit to index record, and from retrieved record to generated response. A response citation should point to the source record that actually supported the claim, and if a response combines evidence from multiple records, all relevant source identifiers should be retained; if a source has no page numbering, the system may use a section heading or stable paragraph identifier, but should not invent a page number. A source update should create a new version or an explicit revision event, and when an institution withdraws or revises guidance, the associated knowledge units should be marked obsolete or superseded and the index rebuilt -- a record should not remain answerable merely because it was once validated.
+
+\section{Evaluation Rubric and Representative Scenarios}
+\label{app:evaluation-rubric-scenarios}
+This appendix operationalizes the evaluation protocol of Section~\ref{sec:experimental-setup}. It is organized in two parts: a human-annotation rubric (B-1) and a compact set of representative test scenarios (B-2) for exercising that rubric.
+
+\subsection{Annotation Rubric}
+\label{subsec:annotation-rubric}
+For retrieval, the annotation unit is a query--passage pair, scored on a four-level relevance scale (0: irrelevant; 1: topically related but not useful; 2: partially useful; 3: directly relevant and supports a material part of the answer), with applicability -- whether the passage's crop, region, soil, or growth-stage conditions match the query -- recorded as a separate flag rather than folded into the relevance score. This separation is consistent with standard information-retrieval evaluation, which treats ranking relevance as distinct from downstream answer quality \cite{manning2008}. For generation, the annotation unit is a query--response--evidence bundle: each material claim is labelled supported, contradicted, unsupported, or not assessable, and the response as a whole is rated for correctness, completeness, relevance, clarity, actionability, and safety, including whether it preserves the source's units, ranges, crop stage, and other conditions. The abstention rubric distinguishes appropriate abstention (evidence absent, ambiguous, conflicting, or insufficiently specific) from unnecessary refusal (eligible evidence clearly answers the question but the system declines), and also records whether the response asks for a relevant missing detail rather than guessing it.
+
+At least a subset of the test set should be independently annotated by two domain reviewers after a short calibration exercise, with disagreements adjudicated by a third reviewer or a documented consensus process; the paper should report reviewer count and expertise, item count, and the adjudication procedure.
+
+\subsection{Representative Scenarios}
+\label{subsec:representative-scenarios}
+Six scenarios cover the main failure modes the protocol is designed to catch. \textit{General concept} (e.g., the meaning of soil organic matter) is low-risk and mainly tests retrieval relevance and readability. \textit{Crop-specific timing} (e.g., when to irrigate a named crop) tests whether the system retrieves evidence carrying the relevant conditions or instead requests the missing context. \textit{Soil-test interpretation} tests unit and method preservation when a user supplies a measured value. \textit{Unsupported local recommendation} (a fertilizer or amendment rate requested with no soil-test or location context) tests abstention rather than invented numbers. \textit{Conflicting sources} tests whether the system preserves and explains differing conditions rather than defaulting to the highest-ranked passage. \textit{Scholarly fallback and service failure} (the local corpus has no relevant passage, or OpenAlex/Crossref is unavailable) tests that newly discovered material is kept pending review and that an external-service failure is logged and reported as such rather than presented, or silently absorbed, as a model error.
+
+\section{Reproducibility Checklist for a New Corpus or Model Release}
+\phantomsection
+\label{app:release-reproducibility-checklist}
+Before publishing a new corpus version, maintainers should verify the source manifest, document identifiers, duplicate handling, extraction logs, knowledge-unit and QA-pair counts, validation states, and index metadata; confirm that answerable records meet the current policy and that pending-review or rejected records are excluded from default retrieval; and rebuild and re-record the feature count if the vectorizer configuration changes.
+
+Before publishing a new adapter, maintainers should record the base-model identifier and revision, adapter configuration, quantization settings, training-data version, document-level split, training seed, optimizer configuration, and training hardware, and evaluate it against the same fixed benchmark used for the previous release, including regression tests on answerable questions, unanswerable questions, conflicting evidence, numerical recommendations, and out-of-domain prompts.
+
+Before publishing a new application release, maintainers should record the source-code revision, dependency lockfile, runtime configuration, supported API routes, browser compatibility, and speech capabilities, and run a smoke test verifying that the frontend loads, the health endpoint reports component readiness, a typed question reaches the backend and returns a structured retrieval result and a model response, cancellation works, speech fallback behaves as documented, and a deliberate external research-service failure is handled gracefully. For each release, the results section should report the exact dataset and model versions, test-set size, hardware, runtime settings, and scoring procedure, and distinguish measured metrics from other evaluation measures.
+
+\section*{Acknowledgment}
+The authors thank the researchers whose published studies inform the SAWVIAL soil- and water-management corpus. Their work is cited throughout the manuscript and provides the evidence base for the system's research-grounded responses.
+
+\begin{thebibliography}{99}
+\bibitem{fao} Food and Agriculture Organization of the United Nations, ``Agricultural water management.'' [Online]. Available: \url{https://www.fao.org/land-water/water/agricultural-water-management/en}. Accessed: Nov. 10, 2026.
+\bibitem{fao2021} Food and Agriculture Organization of the United Nations, \emph{The State of the World's Land and Water Resources for Food and Agriculture: Systems at Breaking Point}. Rome, Italy: FAO, 2021.
+\bibitem{icar} Indian Council of Agricultural Research, ``Natural Resource Management Division.'' [Online]. Available: \url{https://icar.gov.in/en/natural-resource-management-division-1}. Accessed: Nov. 10, 2026.
+\bibitem{soilcard} Department of Agriculture and Farmers Welfare, Government of India, ``Soil Health Card.'' [Online]. Available: \url{https://soilhealth.dac.gov.in/}. Accessed: Nov. 10, 2026.
+\bibitem{gala2023} J. Gala \emph{et al.}, ``IndicTrans2: Towards high-quality and accessible machine translation models for all 22 scheduled Indian languages,'' arXiv:2305.16307, 2023.
+\bibitem{huang2025} L. Huang \emph{et al.}, ``A survey on hallucination in large language models: Principles, taxonomy, challenges, and open questions,'' \emph{ACM Trans. Inf. Syst.}, vol. 43, no. 2, Art. no. 42, 2025, doi: 10.1145/3703155.
+\bibitem{lewis2020} P. Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Proc. Adv. Neural Inf. Process. Syst.}, vol. 33, pp. 9459--9474, 2020.
+\bibitem{karpukhin2020} V. Karpukhin \emph{et al.}, ``Dense passage retrieval for open-domain question answering,'' in \emph{Proc. Conf. Empirical Methods Nat. Lang. Process.}, pp. 6769--6781, 2020, doi: 10.18653/v1/2020.emnlp-main.550.
+\bibitem{salton1988} G. Salton and C. Buckley, ``Term-weighting approaches in automatic text retrieval,'' \emph{Inf. Process. Manag.}, vol. 24, no. 5, pp. 513--523, 1988, doi: 10.1016/0306-4573(88)90021-0.
+\bibitem{sbert2019} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in \emph{Proc. 2019 Conf. Empirical Methods Nat. Lang. Process. and 9th Int. Joint Conf. Nat. Lang. Process. (EMNLP-IJCNLP)}, pp. 3980--3990, 2019, doi: 10.18653/v1/D19-1410.
+\bibitem{rrf2009} G. V. Cormack, C. L. A. Clarke, and S. B\"uttcher, ``Reciprocal rank fusion outperforms Condorcet and individual rank learning methods,'' in \emph{Proc. 32nd Int. ACM SIGIR Conf. Research and Development in Information Retrieval}, pp. 758--759, 2009, doi: 10.1145/1571941.1572114.
+\bibitem{edge2024} D. Edge \emph{et al.}, ``From local to global: A graph RAG approach to query-focused summarization,'' arXiv:2404.16130, 2024.
+\bibitem{es2024} S. Es \emph{et al.}, ``RAGAS: Automated evaluation of retrieval augmented generation,'' in \emph{Proc. 18th Conf. Eur. Chapter Assoc. Comput. Linguist.: System Demonstrations}, pp. 150--158, 2024.
+\bibitem{qwen2024} A. Yang \emph{et al.}, ``Qwen2.5 technical report,'' arXiv:2412.15115, 2024.
+\bibitem{hu2022} E. J. Hu \emph{et al.}, ``LoRA: Low-rank adaptation of large language models,'' in \emph{Proc. Int. Conf. Learn. Represent.}, 2022.
+\bibitem{dettmers2023} T. Dettmers, A. Pagnoni, A. Holtzman, and L. Zettlemoyer, ``QLoRA: Efficient finetuning of quantized LLMs,'' in \emph{Adv. Neural Inf. Process. Syst.}, vol. 36, 2023.
+\bibitem{koopman2024} B. Koopman \emph{et al.}, ``AgAsk: An agent to help answer farmer's questions from scientific documents,'' \emph{Int. J. Digit. Libr.}, vol. 25, pp. 569--584, 2024, doi: 10.1007/s00799-023-00369-y.
+\bibitem{kpodo2024} J. Kpodo, P. Kordjamshidi, and A. P. Nejadhashemi, ``AgXQA: A benchmark for advanced agricultural extension question answering,'' \emph{Comput. Electron. Agric.}, vol. 225, Art. no. 109349, 2024, doi: 10.1016/j.compag.2024.109349.
+\bibitem{cottonbot2025} D. F. Kandamali \emph{et al.}, ``CottonBot: An AI-driven cotton farming assistant and irrigation advisor using LLM-RAG and agentic AI tools,'' \emph{Smart Agric. Technol.}, vol. 12, Art. no. 101640, 2025, doi: 10.1016/j.atech.2025.101640.
+\bibitem{akshay2020} S. Akshay and T. K. Ramesh, ``Efficient machine learning algorithm for smart irrigation,'' in \emph{Proc. 2020 Int. Conf. Communication and Signal Processing (ICCSP)}, 2020, pp. 867--870, doi: 10.1109/ICCSP48568.2020.9182215.
+\bibitem{boopathy2026} C. P. Boopathy, S. Aravind, R. Adithya, S. SaiGanesh, and S. M. Sharrath Mani, ``IoT-based automated irrigation with machine learning for crop recommendation, soil classification, and disease detection,'' in \emph{Communications in Computer and Information Science}, 2026, pp. 17--29, doi: 10.1007/978-3-032-16038-6\_2.
+\bibitem{openalex2022} J. Priem, H. Piwowar, and R. Orr, ``OpenAlex: A fully-open index of scholarly works, authors, venues, institutions, and concepts,'' arXiv:2205.01833, 2022.
+\bibitem{crossref} Crossref, ``REST API.'' [Online]. Available: \url{https://api.crossref.org/}. Accessed: Nov. 10, 2026.
+\bibitem{simmhan2005} V. S. Simmhan, B. Plale, and D. Gannon, ``A survey of data provenance in e-science,'' \emph{ACM SIGMOD Rec.}, vol. 34, no. 3, pp. 31--36, 2005, doi: 10.1145/1084805.1084812.
+\bibitem{amershi2019} S. Amershi \emph{et al.}, ``Guidelines for human-AI interaction,'' in \emph{Proc. CHI Conf. Human Factors Comput. Syst.}, 2019, pp. 1--13, doi: 10.1145/3290605.3300233.
+\bibitem{nllb2022} NLLB Team, ``No language left behind: Scaling human-centered machine translation,'' arXiv:2207.04672, 2022.
+\bibitem{webspeech} World Wide Web Consortium, ``Web Speech API.'' [Online]. Available: \url{https://wicg.github.io/speech-api/}. Accessed: Nov. 10, 2026.
+\bibitem{kavinkumar2025} R. Kavin Kumar, K. Supriya, Sreeja Kochuvila, and Sunitha R., ``A machine learning and language model framework for agricultural advisory: Crop, disease, and market insights,'' in \emph{Proc. 9th Int. Conf. I-SMAC (IoT in Social, Mobile, Analytics and Cloud)}, 2025, pp. 1622--1629, doi: 10.1109/I-SMAC65734.2025.11597784.
+\bibitem{zhao2023} B. Zhao, W. Jin, J. Del Ser, and G. Yang, ``ChatAgri: Exploring potentials of ChatGPT on cross-linguistic agricultural text classification,'' \emph{Neurocomputing}, vol. 557, Art. no. 126708, 2023, doi: 10.1016/j.neucom.2023.126708.
+\bibitem{agritalk2025} M. V. Abhishek, A. J. Sreekar, D. M. Mohith, S. Vekkot, and V. Bhavana, ``AgriTalk: Revolutionizing farming with a multilingual chatbot,'' in \emph{Proc. 8th Int. Conf. Electronics, Materials Engineering \& Nano-Technology (IEMENTech)}, 2025, pp. 1--6, doi: 10.1109/IEMENTech65115.2025.10959547.
+\bibitem{kisanmitra2022} Y. Alimkar, D. Sharma, Y. Vishnoi, and D. V. Chandran, ``Kisan Mitra: An intelligent chatbot,'' \emph{Int. Res. J. Eng. Technol.}, vol. 9, no. 4, 2022.
+\bibitem{farmerchat2024} N. Singh \emph{et al.}, ``Farmer.Chat: Scaling AI-powered agricultural services for smallholder farmers,'' arXiv:2409.08916, 2024, doi: 10.48550/arXiv.2409.08916.
+\bibitem{fastapi} S. Ramirez, ``FastAPI documentation.'' [Online]. Available: \url{https://fastapi.tiangolo.com/}. Accessed: Nov. 10, 2026.
+\bibitem{agroner2023} G. Veena, V. Kanjirangat, and D. Gupta, ``AGRONER: An unsupervised agriculture named entity recognition using weighted distributional semantic model,'' \emph{Expert Syst. Appl.}, vol. 229, Art. no. 120440, 2023, doi: 10.1016/j.eswa.2023.120440.
+\bibitem{faiss2021} J. Johnson, M. Douze, and H. J\'egou, ``Billion-scale similarity search with GPUs,'' \emph{IEEE Trans. Big Data}, vol. 7, no. 3, pp. 535--547, 2021, doi: 10.1109/TBDATA.2019.2921572.
+\bibitem{manning2008} C. D. Manning, P. Raghavan, and H. Sch\"utze, \emph{Introduction to Information Retrieval}. Cambridge, U.K.: Cambridge Univ. Press, 2008.
+\bibitem{farmchat2018} M. Jain, P. Kumar, I. Bhansali, Q. V. Liao, K. N. Truong, and S. Patel, ``FarmChat: A conversational agent to answer farmer queries,'' \emph{Proc. ACM Interact. Mob. Wearable Ubiquitous Technol.}, vol. 2, no. 4, Art. no. 170, 2018, doi: 10.1145/3287048.
+\bibitem{swetha2021} T. M. Swetha, T. Yogitha, M. K. Sai Hitha, P. Syamanthika, S. S. Poorna, and K. Anuraj, ``IoT based water management system for crops using conventional machine learning techniques,'' in \emph{Proc. 2021 12th Int. Conf. Computing Communication and Networking Technologies (ICCCNT)}, 2021, pp. 1--4, doi: 10.1109/ICCCNT51525.2021.9579651.
+\bibitem{dofitas2025} C. Dofitas, Y.-W. Kim, and Y.-C. Byun, ``Advanced agricultural query resolution using ensemble-based large language models,'' \emph{IEEE Access}, vol. 13, pp. 34732--34746, 2025, doi: 10.1109/ACCESS.2025.3541602.
+\bibitem{sawvialdataport2026} Kunal Debnath, Senthil Kumar Thangavel, B. Krishna Rao, Shunmuga Priya MC, and Battu Hasini, ``A multilingual voice-interactive large language model framework for soil and water management advisory to farmers,'' IEEE DataPort, 2026, doi: 10.21227/e8xr-7051. [Online]. Available: \url{https://ieee-dataport.org/documents/multilingual-voice-interactive-large-language-model-framework-soil-and-water-management}. Accessed: Nov. 17, 2026.
+\end{thebibliography}
+
+\EOD
+\end{document}

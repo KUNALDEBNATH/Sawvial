@@ -1,0 +1,4 @@
+The supplied Elsevier book-announcement image is retained as supplementary
+material. The current manuscript does not cite the announced book because the
+available banner does not provide complete bibliographic metadata. Do not add a
+formal reference until the publication details are verified.

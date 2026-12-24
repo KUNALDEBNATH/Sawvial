@@ -1,0 +1,24 @@
+\chapter{Conclusion and Future Work}
+\label{chap:conclusion}
+
+\section{Conclusion}
+This thesis documented SAWVIAL, a multilingual voice-interactive prototype for research-grounded soil and water management advisory. The system combines a provenance-bearing corpus, structured knowledge units, crop-aware lexical and dense retrieval, typed graph candidates, a locally hosted instruction model with a LoRA adapter, heuristic citation and support checks, language and speech pathways, and a separate human-review workflow for newly discovered research.
+
+The reported evidence is intentionally separated by what it measures. The retrieval evaluation found Recall@5 of 0.2267 and document-hit@5 of 0.4133 over 300 automatically labelled held-out cases. The API answerability field agreed with expected labels in 36 automatically labelled requests, but those perfect classification scores do not represent agronomic correctness. Citation coverage was 0.502 and mean warm end-to-end latency was about 11.0 seconds. The current corpus contains no human-verified knowledge units, and the project has no expert/farmer study, translation-quality evaluation, or field trial.
+
+The main outcome is an implemented and inspectable end-to-end prototype with evidence-aware data and response flows, together with a clear record of what has and has not been evaluated. The evidence supports describing system behaviour and identifying engineering priorities; it does not support a claim that the system is ready to provide unsupervised agricultural recommendations.
+
+\section{Future Work}
+Future work should prioritize the following:
+\begin{enumerate}
+\item \textbf{Expert-reviewed evaluation set:} build a document-separated benchmark whose relevance labels and answerability categories are reviewed by agronomists or extension specialists; independently score claim correctness, conditions, units, completeness, and abstention.
+\item \textbf{Citation and grounding evaluation:} annotate whether each material claim is supported by its cited passage, whether the citation is relevant, and whether source disagreement is retained. Compare lexical rules with validated semantic or human review.
+\item \textbf{Adapter comparison:} evaluate the base model and LoRA-adapted model on the same frozen, source-separated benchmark and report paired quality and efficiency results.
+\item \textbf{Multilingual testing:} measure translation adequacy and task performance per language, speech recognition error rates, speech synthesis quality, and end-to-end response parity with fluent speakers.
+\item \textbf{Retrieval improvement:} analyze exact-unit misses, improve query-to-passage alignment, expand contextual labels, and assess hybrid retrieval changes against expert-judged relevance rather than automatic gold labels alone.
+\item \textbf{Human review workflow:} recruit qualified reviewers, define decision criteria for source quality and applicability, record reviewer actions, and measure inter-reviewer agreement before publishing evidence into the canonical dataset.
+\item \textbf{Field and systems study:} conduct a supervised usability study with farmers and extension staff, followed by controlled testing of concurrency, memory, uptime, external-service failures, and recovery behaviour.
+\end{enumerate}
+
+\section{Closing Remarks}
+Research-grounded agricultural software needs more than a capable language model. It requires traceable evidence, careful treatment of context, visible uncertainty, disciplined publication workflows, and evaluations that match the claims made. SAWVIAL provides a software foundation for investigating those requirements; expert review and user-centred validation remain necessary before conclusions about agricultural usefulness can be drawn.

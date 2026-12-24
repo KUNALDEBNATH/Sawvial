@@ -84,7 +84,8 @@ AGRICULTURE_TERMS = re.compile(
     r"soil|water|irrigat\w*|rainfed|rainfall|drought|watershed|"
     r"fertili[sz]\w*|manure|nutrient\w*|nitrogen|phosphorus|potassium|"
     r"erosion|runoff|groundwater|recharge|tillage|mulch\w*|compost|"
-    r"salinity|saline|pH|yield\w*|water[\s-]*use efficiency|WUE|"
+    r"salinity|saline|pH|bulk[\s-]*density|electrical[\s-]*conductivity|\bEC\b|"
+    r"yield\w*|water[\s-]*use efficiency|WUE|"
     r"evapotranspiration|water productivity|soil moisture|soil health|"
     r"pest\w*|crop disease|plant disease|soil organic carbon|"
     r"rice|paddy|wheat|maize|corn|millet\w*|sorghum|barley|cotton|sugarcane|"
@@ -367,7 +368,6 @@ class AskIn(BaseModel):
     top_k: Optional[int] = Field(None, ge=1, le=8)
     history: Optional[List[ChatTurn]] = Field(None, max_length=48)
     request_id: Optional[str] = Field(None, max_length=120)
-
 
 class CancelIn(BaseModel):
     request_id: str = Field(max_length=120)
@@ -708,6 +708,10 @@ def run_ask(question: str, lang: str, top_k: int, history=None, cancel_event=Non
     res = {"answer": out_text, "text_language": text_lang, "grounded": True,
            "grounding": {"status": status, "claims": report["n_claims"], "supported_claims": report["n_supported"],
                          "removed_unsupported": removed, "invalid_citations": report["invalid_citations"],
+                         "claim_checks": [{"claim": s["text"], "supported": s["supported"],
+                                           "reason": s["reason"], "citation_ids": s["ids"],
+                                           "supporting_ids": s["supporting_ids"]}
+                                          for s in report["sentences"] if not s["refusal"]],
                          "evidence_level": level, "notes": notes},
            "evidence_origin": "web" if origins == {"web"} else ("local+web" if "web" in origins else "local"),
            "research": _research_summary(research_report, comparison),

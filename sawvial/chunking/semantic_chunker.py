@@ -10,9 +10,9 @@ Pipeline (per master-spec section 4/16):
 
 Rules:
   - A paragraph that already forms a coherent scientific statement and
-    fits within `max_chunk_chars` becomes ONE candidate chunk as-is
+    fits within `target_chunk_chars` becomes ONE candidate chunk as-is
     (never sliced mid-reasoning).
-  - A long paragraph is split at SENTENCE boundaries only, greedily
+  - A longer paragraph is split at SENTENCE boundaries only, greedily
     packed up to `target_chunk_chars`, so an intervention/outcome pair
     inside a single sentence is never torn apart.
   - Candidate chunks below `min_chunk_chars` are merged with the next
@@ -97,7 +97,7 @@ def build_candidate_chunks(structured_doc: StructuredDocument, cfg: ChunkingConf
             continue  # never scientifically meaningful knowledge units
 
         for para in section.paragraphs:
-            if len(para.text) <= cfg.max_chunk_chars:
+            if len(para.text) <= min(cfg.target_chunk_chars, cfg.max_chunk_chars):
                 if len(para.text) >= cfg.min_chunk_chars:
                     chunks.append(CandidateChunk(text=para.text, section=section.name, page=para.page))
                 continue
